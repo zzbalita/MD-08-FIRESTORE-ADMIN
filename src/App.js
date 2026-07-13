@@ -25,6 +25,7 @@ import ChangePassword from "./pages/ChangePassword";
 import StaffList from "./pages/StaffList";
 import StaffDetail from "./pages/StaffDetail";
 import Reviews from "./pages/Reviews";
+import GuestQR from "./pages/GuestQR";
 
 function App() {
   return (
@@ -211,6 +212,16 @@ function App() {
             <PrivateRoute>
               <AdminLayout>
                 <Reviews />
+              </AdminLayout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/guest-qr"
+          element={
+            <PrivateRoute>
+              <AdminLayout>
+                <GuestQR />
               </AdminLayout>
             </PrivateRoute>
           }

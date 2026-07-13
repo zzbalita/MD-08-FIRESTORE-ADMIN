@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   FaChartPie, FaBoxOpen, FaTags, FaClipboardList, FaUsers, FaCogs,
   FaShoppingBag, FaTextHeight, FaAlignLeft, FaChevronDown, FaChevronRight,
-  FaComments, FaUserTie, FaStar
+  FaComments, FaUserTie, FaStar, FaQrcode
 } from "react-icons/fa";
 import { useState } from "react";
 import "./Sidebar.css";
@@ -25,7 +25,7 @@ export default function Sidebar() {
 
   return (
     <div className="sidebar">
-      <h2 className="logo">{userIsStaff ? "FIRESTORE STAFF" : "FIRESTORE ADMIN"}</h2>
+      <h2 className="logo">{userIsStaff ? "THỊT HEO — NHÂN VIÊN" : "THỊT HEO — QUẢN TRỊ"}</h2>
 
       <nav className="nav-links">
         {/* Menu cha: Bảng điều khiển - Only show for Admin */}
@@ -71,6 +71,7 @@ export default function Sidebar() {
         <NavLink to="/customers"><FaUsers className="icon" /> Khách hàng</NavLink>
         <NavLink to="/reviews"><FaStar className="icon" /> Đánh giá</NavLink>
         <NavLink to="/chat"><FaComments className="icon" /> Chăm sóc khách hàng</NavLink>
+        <NavLink to="/guest-qr"><FaQrcode className="icon" /> Mã QR khách</NavLink>
         
         {/* Staff management - Admin only */}
         {userIsAdmin && (
