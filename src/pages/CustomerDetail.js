@@ -60,7 +60,6 @@ export default function CustomerDetail() {
             <table className="detail-table">
                 <tbody>
                     <tr><th>Họ tên</th><td>{user.full_name}</td></tr>
-                    <tr><th>Email</th><td>{user.email}</td></tr>
                     <tr><th>SĐT</th><td>{user.phone_number || "Chưa có"}</td></tr>
                     <tr><th>Giới tính</th><td>{genderText(user.gender)}</td></tr>
                     <tr><th>Ngày sinh</th><td>{user.date_of_birth ? moment(user.date_of_birth).format("DD/MM/YYYY") : "Chưa cập nhật"}</td></tr>

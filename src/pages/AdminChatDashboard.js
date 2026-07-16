@@ -605,7 +605,7 @@ const AdminChatDashboard = () => {
                         </div>
                         <div className="user-details">
                           <h4>{session.user?.name || session.user?.full_name || 'Khách hàng'}</h4>
-                          <p>{session.user?.email}</p>
+                          <p>{session.user?.phone_number || "Chưa có SĐT"}</p>
                         </div>
                       </div>
                       <div className="session-meta">
@@ -649,7 +649,7 @@ const AdminChatDashboard = () => {
                     💬 Chat với {selectedSession.user?.name || selectedSession.user?.full_name || 'Khách hàng'}
                     {newMessageIndicator && <span className="new-message-indicator">🆕</span>}
                   </h3>
-                  <p>{selectedSession.user?.email}</p>
+                  <p>{selectedSession.user?.phone_number || "Chưa có SĐT"}</p>
                   <div className="chat-meta">
                     <span>Room: {selectedSession.room_id}</span>
                     <span>Tin nhắn: {selectedSession.total_messages || messages.length}</span>

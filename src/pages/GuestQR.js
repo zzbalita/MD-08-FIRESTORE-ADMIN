@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { STORE_URL } from "../config";
+import { STORE_NAME } from "../config/storeLabels";
 
 export default function GuestQR() {
   const [copied, setCopied] = useState(false);
@@ -34,7 +35,7 @@ export default function GuestQR() {
     <div style={styles.page}>
       <h1 style={styles.title}>Mã QR cho khách</h1>
       <p style={styles.subtitle}>
-        Khách quét mã để mở cửa hàng, nhập số điện thoại rồi đặt hàng.
+        Khách quét mã tại quầy chợ để xem thịt và đặt trước.
       </p>
 
       {isPlaceholder && (
@@ -53,8 +54,8 @@ export default function GuestQR() {
           level="M"
           includeMargin
         />
-        <div style={styles.storeName}>Thịt Heo Đặc Sản</div>
-        <div style={styles.scanHint}>Quét mã để đặt hàng</div>
+        <div style={styles.storeName}>{STORE_NAME}</div>
+        <div style={styles.scanHint}>Quét mã — đặt thịt trước</div>
       </div>
 
       <div style={styles.urlRow}>

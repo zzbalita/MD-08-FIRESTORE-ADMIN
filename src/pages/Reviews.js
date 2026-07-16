@@ -151,7 +151,7 @@ export default function Reviews() {
                     <td>
                       <div className="customer-info">
                         <strong>{review.user_id?.full_name || "Ẩn danh"}</strong>
-                        <small>{review.user_id?.email}</small>
+                        <small>{review.user_id?.phone_number || "Chưa có SĐT"}</small>
                       </div>
                     </td>
                     <td className="rating-cell">

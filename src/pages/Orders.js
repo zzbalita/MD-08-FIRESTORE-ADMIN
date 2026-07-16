@@ -5,14 +5,16 @@ import { useAdminAuth } from '../contexts/AdminAuthContext';
 import './StyleWeb/OrderList.css';
 import { Link } from 'react-router-dom';
 
+function formatCustomer(user) {
+  const name = user?.full_name || 'Ẩn danh';
+  const phone = user?.phone_number;
+  return phone ? `${name} (${phone})` : name;
+}
 
 const statusMap = {
   pending: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',
-  processing: 'Đang lấy hàng',
-  shipping: 'Đang giao hàng',
   delivered: 'Đã giao hàng',
-  cancelled: 'Đã huỷ',
 };
 
 
@@ -63,10 +65,7 @@ export default function OrderList() {
               <option value="">Tất cả trạng thái</option>
               <option value="pending">Chờ xác nhận</option>
               <option value="confirmed">Đã xác nhận</option>
-              <option value="processing">Đang lấy hàng</option>
-              <option value="shipping">Đang giao hàng</option>
               <option value="delivered">Đã giao hàng</option>
-              <option value="cancelled">Đã huỷ</option>
             </select>
 
             <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
@@ -107,7 +106,7 @@ export default function OrderList() {
                       <td className="text-blue-500 font-medium hover:underline cursor-pointer">
                         {order.order_code || `#${order._id.slice(-6).toUpperCase()}`}
                       </td>
-                      <td>{order.user_id?.full_name || 'Ẩn danh'}</td>
+                      <td>{formatCustomer(order.user_id)}</td>
                       <td>{order.total_amount?.toLocaleString()} VND</td>
                       <td>
                         <span className={`status-label status-${order.status}`}>

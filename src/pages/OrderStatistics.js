@@ -10,6 +10,11 @@ import { useAdminAuth } from "../contexts/AdminAuthContext";
 import { StatisticsContext } from "../layouts/AdminLayout";
 import "./StyleWeb/OrderStatistics.css";
 
+function displayPhone(phone) {
+  if (phone) return phone;
+  return "—";
+}
+
 export default function OrderStatistics() {
   const { adminToken } = useAdminAuth();
   const { refreshKey } = useContext(StatisticsContext);
@@ -71,13 +76,17 @@ export default function OrderStatistics() {
           <h4>Tổng lợi nhuận</h4>
           <p>{(summary.totalProfit || 0).toLocaleString()} đ</p>
         </div>
-        <div className="card delivered-orders">
-          <h4>Đơn đã giao</h4>
-          <p>{summary.deliveredOrders || 0}</p>
+        <div className="card pending-orders">
+          <h4>Chờ xác nhận</h4>
+          <p>{summary.pendingOrders || 0}</p>
         </div>
-        <div className="card cancelled-orders">
-          <h4>Đơn hủy</h4>
-          <p>{summary.cancelledOrders || 0}</p>
+        <div className="card confirmed-orders">
+          <h4>Đã xác nhận</h4>
+          <p>{summary.confirmedOrders || 0}</p>
+        </div>
+        <div className="card delivered-orders">
+          <h4>Đã giao hàng</h4>
+          <p>{summary.deliveredOrders || 0}</p>
         </div>
       </div>
 
@@ -161,7 +170,7 @@ export default function OrderStatistics() {
           <thead>
             <tr>
               <th>Tên</th>
-              <th>Email</th>
+              <th>Số điện thoại</th>
               <th>Tổng chi tiêu</th>
               <th>Số đơn</th>
             </tr>
@@ -171,7 +180,7 @@ export default function OrderStatistics() {
               topCustomers.map((c) => (
                 <tr key={c._id}>
                   <td>{c.name}</td>
-                  <td>{c.email}</td>
+                  <td>{displayPhone(c.phone_number)}</td>
                   <td>{c.totalSpent?.toLocaleString()} đ</td>
                   <td>{c.totalOrders}</td>
                 </tr>

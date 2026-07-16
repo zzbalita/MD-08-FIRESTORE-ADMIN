@@ -3,6 +3,7 @@ import axios from "axios";
 import dayjs from "dayjs";
 import "./StyleWeb/ProductStatistics.css";
 import { BASE_URL } from "../config";
+import { LABEL_ORIGIN } from "../config/storeLabels";
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import { StatisticsContext } from "../layouts/AdminLayout";
 
@@ -220,7 +221,7 @@ export default function ProductStatistics() {
                                         <tr>
                                             <th>Tên</th>
                                             <th>Danh mục</th>
-                                            <th>Thương hiệu</th>
+                                            <th>{LABEL_ORIGIN}</th>
                                             <th>Giá bán</th>
                                             <th>Trạng thái</th>
                                         </tr>
@@ -231,7 +232,7 @@ export default function ProductStatistics() {
                                                 <tr key={p._id}>
                                                     <td>{p.name}</td>
                                                     <td>{p.category?.name || p.category}</td>
-                                                    <td>{p.brand?.name || p.brand}</td>
+                                                    <td>{p.origin || p.brand?.name || p.brand}</td>
                                                     <td>{p.price?.toLocaleString()} đ</td>
                                                     <td>{p.status}</td>
                                                 </tr>
@@ -266,7 +267,7 @@ export default function ProductStatistics() {
                                         <tr>
                                             <th>Tên</th>
                                             <th>Danh mục</th>
-                                            <th>Thương hiệu</th>
+                                            <th>{LABEL_ORIGIN}</th>
                                             <th>Giá bán</th>
                                             <th>Tồn kho</th>
                                             <th>Trạng thái</th>
@@ -278,7 +279,7 @@ export default function ProductStatistics() {
                                                 <tr key={p._id}>
                                                     <td>{p.name}</td>
                                                     <td>{p.category}</td>
-                                                    <td>{p.brand}</td>
+                                                    <td>{p.origin || p.brand}</td>
                                                     <td>{p.price?.toLocaleString()} đ</td>
                                                     <td style={{ color: "#ff6b6b", fontWeight: "bold" }}>{p.totalStock}</td>
                                                     <td>{p.status}</td>
@@ -314,7 +315,7 @@ export default function ProductStatistics() {
                                         <tr>
                                             <th>Tên</th>
                                             <th>Danh mục</th>
-                                            <th>Thương hiệu</th>
+                                            <th>{LABEL_ORIGIN}</th>
                                             <th>Giá bán</th>
                                             <th>Tồn kho</th>
                                             <th>Trạng thái</th>
@@ -326,7 +327,7 @@ export default function ProductStatistics() {
                                                 <tr key={p._id}>
                                                     <td>{p.name}</td>
                                                     <td>{p.category}</td>
-                                                    <td>{p.brand}</td>
+                                                    <td>{p.origin || p.brand}</td>
                                                     <td>{p.price?.toLocaleString()} đ</td>
                                                     <td style={{ color: "#ff6b6b", fontWeight: "bold" }}>{p.totalStock}</td>
                                                     <td>{p.status}</td>

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { FaEye, FaEdit, FaTrash } from "react-icons/fa";
 import ProductCard from "../components/ProductCard";
 import { BASE_URL } from "../config";
+import { LABEL_ORIGIN, LABEL_PACKAGE } from "../config/storeLabels";
 import { Modal, Button, Input } from "antd";
 import { useAdminAuth, isAdmin } from "../contexts/AdminAuthContext";
 
@@ -15,7 +16,7 @@ export default function Products({ onResults }) {
   const userIsAdmin = isAdmin(adminInfo);
   const [restockOpen, setRestockOpen] = useState(false);
   const [restockTarget, setRestockTarget] = useState(null);
-  const [restockRows, setRestockRows] = useState([]); // {color,size,currentQty,addQty}
+  const [restockRows, setRestockRows] = useState([]); // {package,currentQty,addQty}
 
   // state cho modal xoá
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -112,14 +113,13 @@ export default function Products({ onResults }) {
     if (Array.isArray(prod.variations) && prod.variations.length > 0) {
       setRestockRows(
         prod.variations.map(v => ({
-          color: v.color,
-          size: v.size,
+          package: v.package || v.size,
           currentQty: v.quantity,
           addQty: ""
         }))
       );
     } else {
-      setRestockRows([{ color: "", size: "", currentQty: prod.quantity || 0, addQty: "" }]);
+      setRestockRows([{ package: "", currentQty: prod.quantity || 0, addQty: "" }]);
     }
     setRestockOpen(true);
   };
@@ -132,7 +132,7 @@ export default function Products({ onResults }) {
         // gom các item có addQty > 0
         const items = restockRows
           .filter(r => Number(r.addQty) > 0)
-          .map(r => ({ color: r.color, size: r.size, quantity: Number(r.addQty) }));
+          .map(r => ({ package: r.package, quantity: Number(r.addQty) }));
         if (items.length === 0) {
           alert("Nhập số lượng > 0 cho ít nhất một biến thể.");
           return;
@@ -200,43 +200,32 @@ export default function Products({ onResults }) {
               <table className="restock-table">
                 <thead>
                   <tr>
-                    <th>Màu</th>
-                    {/* Lấy unique size từ variations */}
-                    {[...new Set(restockTarget.variations.map(v => v.size))].map(size => (
-                      <th key={size}>{size}</th>
-                    ))}
+                    <th>{LABEL_PACKAGE}</th>
+                    <th>Tồn hiện tại</th>
+                    <th>Nhập thêm</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {/* Group theo màu */}
-                  {[...new Set(restockTarget.variations.map(v => v.color))].map(color => (
-                    <tr key={color}>
-                      <td>{color}</td>
-                      {[...new Set(restockTarget.variations.map(v => v.size))].map(size => {
-                        const rowIndex = restockRows.findIndex(r => r.color === color && r.size === size);
-                        const row = restockRows[rowIndex];
-                        return (
-                          <td key={size} style={{ textAlign: "center" }}>
-                            <div>
-                              <div>Tồn: {row?.currentQty ?? 0}</div>
-                              <input
-                                type="number"
-                                min={0}
-                                value={row?.addQty || ""}
-                                onChange={(e) => {
-                                  const v = e.target.value;
-                                  setRestockRows(rows =>
-                                    rows.map((r, i) =>
-                                      i === rowIndex ? { ...r, addQty: v } : r
-                                    )
-                                  );
-                                }}
-                                style={{ width: 60, marginTop: 4 }}
-                              />
-                            </div>
-                          </td>
-                        );
-                      })}
+                  {restockRows.map((row, rowIndex) => (
+                    <tr key={row.package || rowIndex}>
+                      <td>{row.package}</td>
+                      <td style={{ textAlign: "center" }}>{row.currentQty}</td>
+                      <td style={{ textAlign: "center" }}>
+                        <input
+                          type="number"
+                          min={0}
+                          value={row.addQty || ""}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setRestockRows(rows =>
+                              rows.map((r, i) =>
+                                i === rowIndex ? { ...r, addQty: v } : r
+                              )
+                            );
+                          }}
+                          style={{ width: 80 }}
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -318,7 +307,7 @@ export default function Products({ onResults }) {
                 <div className="info-boxes">
                   <div className="box">
                     <p>Danh mục: {prod.category}</p>
-                    <p>Thương hiệu: {prod.brand}</p>
+                    <p>{LABEL_ORIGIN}: {prod.origin || prod.brand || "—"}</p>
                     <p>Giá bán: {prod.price?.toLocaleString()}₫</p>
 
                   </div>

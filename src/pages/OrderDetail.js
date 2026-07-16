@@ -5,29 +5,27 @@ import { BASE_URL } from '../config';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import './StyleWeb/OrderDetail.css';
 import { StatisticsContext } from "../layouts/AdminLayout";
+
+function formatCustomer(user) {
+  const name = user?.full_name || "Ẩn danh";
+  const phone = user?.phone_number;
+  return phone ? `${name} (${phone})` : name;
+}
 // Trạng thái đơn hàng (map cho hiển thị)
 const statusMap = {
     pending: 'Chờ xác nhận',
     confirmed: 'Đã xác nhận',
-    processing: 'Đang lấy hàng',
-    shipping: 'Đang giao hàng',
-    delivered: 'Đã giao',
-    cancelled: 'Đã hủy đơn',
+    delivered: 'Đã giao hàng',
 };
 
-// Trạng thái hợp lệ tiếp theo
 const getAvailableStatusOptions = (currentStatus) => {
     switch (currentStatus) {
         case 'pending':
-            return ['confirmed', 'cancelled'];
+            return ['confirmed'];
         case 'confirmed':
-            return ['processing', 'cancelled'];
-        case 'processing':
-            return ['shipping', 'cancelled'];
-        case 'shipping':
             return ['delivered'];
         default:
-            return []; // delivered, cancelled → không cho cập nhật nữa
+            return [];
     }
 };
 
@@ -81,35 +79,12 @@ export default function OrderDetail() {
                 }
             );
             setOrder(res.data.order);
+            triggerRefreshStatistics();
             alert("Cập nhật trạng thái thành công!");
             navigate('/orders');
         } catch (err) {
             console.error("Lỗi cập nhật:", err);
             alert("Cập nhật thất bại.");
-        } finally {
-            setUpdating(false);
-        }
-    };
-
-    const handleCancelOrder = async () => {
-        if (!window.confirm("Bạn có chắc chắn muốn huỷ đơn hàng này không?")) return;
-
-        try {
-            setUpdating(true);
-            const res = await axios.put(
-                `${BASE_URL}/api/orders/${id}/cancel`,
-                {},
-                {
-                    headers: { Authorization: `Bearer ${adminToken}` },
-                }
-            );
-            setOrder(res.data.order);
-            triggerRefreshStatistics();
-            alert("Huỷ đơn hàng thành công!");
-            navigate('/orders');
-        } catch (err) {
-            console.error("Lỗi khi huỷ đơn hàng:", err);
-            alert("Huỷ đơn hàng thất bại.");
         } finally {
             setUpdating(false);
         }
@@ -132,7 +107,7 @@ export default function OrderDetail() {
                     </tr>
                     <tr>
                         <td><strong>Khách hàng</strong></td>
-                        <td>{order.user_id?.full_name} ({order.user_id?.email})</td>
+                        <td>{formatCustomer(order.user_id)}</td>
                     </tr>
                     <tr>
                         <td><strong>Ngày tạo</strong></td>
@@ -140,7 +115,7 @@ export default function OrderDetail() {
                     </tr>
                     <tr>
                         <td><strong>Trạng thái</strong></td>
-                        <td>{statusMap[order.status]}</td>
+                        <td>{statusMap[order.status] || order.status}</td>
                     </tr>
                     <tr>
                         <td><strong>Phương thức thanh toán</strong></td>
@@ -223,24 +198,6 @@ export default function OrderDetail() {
                     >
                         {updating ? "Đang cập nhật..." : "Lưu"}
                     </button>
-
-                    {availableStatusOptions.includes("cancelled") && (
-                        <button
-                            onClick={handleCancelOrder}
-                            className="cancel-button"
-                            disabled={updating}
-                            style={{
-                                marginLeft: "12px",
-                                backgroundColor: "#ff4d4f",
-                                color: "white",
-                                border: "none",
-                                padding: "8px 16px",
-                                cursor: "pointer",
-                            }}
-                        >
-                            {updating ? "Đang huỷ..." : "Huỷ đơn hàng"}
-                        </button>
-                    )}
                 </div>
             )}
         </div>

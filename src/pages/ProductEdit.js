@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import "./StyleWeb/ProductAdd.css";
 import { BASE_URL } from "../config";
+import { LABEL_ORIGIN, LABEL_PACKAGE, LABEL_PRICE, LABEL_IMPORT_PRICE } from "../config/storeLabels";
 
 
 export default function ProductEdit() {
@@ -13,13 +14,13 @@ export default function ProductEdit() {
     const [price, setPrice] = useState("");
     const [importPrice, setImportPrice] = useState("");
     const [category, setCategory] = useState("");
-    const [brand, setBrand] = useState("");
+    const [origin, setOrigin] = useState("");
     const [status, setStatus] = useState("Đang bán");
     const [product, setProduct] = useState(null);
 
     const [categories, setCategories] = useState([]);
-    const [brands, setBrands] = useState([]);
-    const [sizeOptions, setSizeOptions] = useState([]);
+    const [origins, setOrigins] = useState([]);
+    const [packageOptions, setPackageOptions] = useState([]);
     const [descriptionFields, setDescriptionFields] = useState([]);
 
     const [selectedFields, setSelectedFields] = useState([]);
@@ -44,8 +45,7 @@ export default function ProductEdit() {
     const [imagesToRemove, setImagesToRemove] = useState([]);
 
     const [variations, setVariations] = useState([]);
-    const [selectedColor, setSelectedColor] = useState("");
-    const [selectedSize, setSelectedSize] = useState("");
+    const [selectedPackage, setSelectedPackage] = useState("");
     const [variationQty, setVariationQty] = useState("");
 
     const [message, setMessage] = useState("");
@@ -53,8 +53,8 @@ export default function ProductEdit() {
     useEffect(() => {
         fetchProduct();
         fetchCategories();
-        fetchBrands();
-        fetchSizes();
+        fetchOrigins();
+        fetchPackages();
         fetchDescriptionFields();
     }, []);
 
@@ -67,7 +67,7 @@ export default function ProductEdit() {
             setPrice(data.price);
             setImportPrice(data.import_price || "");
             setCategory(data.category);
-            setBrand(data.brand);
+            setOrigin(data.origin || data.brand || "");
             setStatus(data.status);
             setDescriptions(data.description || []);
             setOldImage(data.image);
@@ -94,14 +94,14 @@ export default function ProductEdit() {
         setCategories(res.data);
     };
 
-    const fetchBrands = async () => {
-        const res = await axios.get(`${BASE_URL}/api/brands`);
-        setBrands(res.data);
+    const fetchOrigins = async () => {
+        const res = await axios.get(`${BASE_URL}/api/origins`);
+        setOrigins(res.data);
     };
 
-    const fetchSizes = async () => {
-        const res = await axios.get(`${BASE_URL}/api/sizes`);
-        setSizeOptions(res.data);
+    const fetchPackages = async () => {
+        const res = await axios.get(`${BASE_URL}/api/packages`);
+        setPackageOptions(res.data);
     };
 
     const fetchDescriptionFields = async () => {
@@ -158,7 +158,6 @@ export default function ProductEdit() {
         if (!importPrice || isNaN(importPrice) || Number(importPrice) <= 0)
             errors.push("Giá nhập không hợp lệ.");
         if (!category) errors.push("Chọn danh mục.");
-        if (!brand) errors.push("Chọn thương hiệu.");
         if (variations.length === 0) errors.push("Thêm ít nhất một biến thể.");
         const emptyDescriptions = descriptions.filter((desc) => !desc.value.trim());
         if (emptyDescriptions.length > 0)
@@ -175,7 +174,7 @@ export default function ProductEdit() {
             formData.append("price", price);
             formData.append("import_price", importPrice);
             formData.append("category", category);
-            formData.append("brand", brand);
+            formData.append("origin", origin);
             formData.append("status", status);
             formData.append("description", JSON.stringify(descriptions));
             formData.append("variations", JSON.stringify(variations));
@@ -295,7 +294,7 @@ export default function ProductEdit() {
 
                 {/* Biến thể */}
                 <div className="form-group">
-                    <h3><strong>Thêm biến thể (Màu + Size + Số lượng)</strong></h3>
+                    <h3><strong>Thêm {LABEL_PACKAGE.toLowerCase()} + số lượng</strong></h3>
                     <div
                         style={{
                             display: "flex",
@@ -304,23 +303,13 @@ export default function ProductEdit() {
                             flexWrap: "wrap",
                         }}
                     >
-                        {/* Màu */}
-                        <input
-                            type="text"
-                            placeholder="Màu"
-                            value={selectedColor}
-                            onChange={(e) => setSelectedColor(e.target.value)}
-                            style={{ width: "120px" }}
-                        />
-
-                        {/* Size */}
                         <select
-                            value={selectedSize}
-                            onChange={(e) => setSelectedSize(e.target.value)}
-                            style={{ width: "100px" }}
+                            value={selectedPackage}
+                            onChange={(e) => setSelectedPackage(e.target.value)}
+                            style={{ width: "140px" }}
                         >
-                            <option value="">Size</option>
-                            {sizeOptions.map((s) => (
+                            <option value="">{LABEL_PACKAGE}</option>
+                            {packageOptions.map((s) => (
                                 <option key={s._id} value={s.name}>
                                     {s.name}
                                 </option>
@@ -341,27 +330,23 @@ export default function ProductEdit() {
                             className="add-btn"
                             type="button"
                             onClick={() => {
-                                if (!selectedColor || !selectedSize || !variationQty || variationQty <= 0) {
-                                    setMessage("Vui lòng nhập đủ thông tin biến thể.");
+                                if (!selectedPackage || !variationQty || variationQty <= 0) {
+                                    setMessage("Vui lòng nhập đủ quy cách và số lượng.");
                                     return;
                                 }
-                                const exists = variations.find(
-                                    (v) => v.color === selectedColor && v.size === selectedSize
-                                );
+                                const exists = variations.find((v) => v.package === selectedPackage);
                                 if (exists) {
-                                    setMessage("Biến thể này đã tồn tại.");
+                                    setMessage(`${LABEL_PACKAGE} này đã tồn tại.`);
                                     return;
                                 }
                                 setVariations([
                                     ...variations,
                                     {
-                                        color: selectedColor,
-                                        size: selectedSize,
+                                        package: selectedPackage,
                                         quantity: Number(variationQty),
                                     },
                                 ]);
-                                setSelectedColor("");
-                                setSelectedSize("");
+                                setSelectedPackage("");
                                 setVariationQty("");
                             }}
                         >
@@ -373,8 +358,7 @@ export default function ProductEdit() {
                     <table style={{ borderCollapse: "collapse", width: "100%", marginTop: "12px" }}>
                         <thead>
                             <tr style={{ background: "#2d3748" }}>
-                                <th style={{ padding: "8px", border: "1px solid #ddd" }}>Màu sắc</th>
-                                <th style={{ padding: "8px", border: "1px solid #ddd" }}>Kích thước</th>
+                                <th style={{ padding: "8px", border: "1px solid #ddd" }}>{LABEL_PACKAGE}</th>
                                 <th style={{ padding: "8px", border: "1px solid #ddd" }}>Số lượng</th>
                                 <th style={{ padding: "8px", border: "1px solid #ddd" }}>Hành động</th>
                             </tr>
@@ -383,28 +367,16 @@ export default function ProductEdit() {
                             {variations.map((v, idx) => (
                                 <tr key={idx}>
                                     <td style={{ padding: "6px", border: "1px solid #ddd" }}>
-                                        <input
-                                            type="text"
-                                            value={v.color}
-                                            onChange={(e) => {
-                                                const newVars = [...variations];
-                                                newVars[idx].color = e.target.value;
-                                                setVariations(newVars);
-                                            }}
-                                            style={{ width: "100px" }}
-                                        />
-                                    </td>
-                                    <td style={{ padding: "6px", border: "1px solid #ddd" }}>
                                         <select
-                                            value={v.size}
+                                            value={v.package}
                                             onChange={(e) => {
                                                 const newVars = [...variations];
-                                                newVars[idx].size = e.target.value;
+                                                newVars[idx].package = e.target.value;
                                                 setVariations(newVars);
                                             }}
-                                            style={{ width: "100px" }}
+                                            style={{ width: "120px" }}
                                         >
-                                            {sizeOptions.map((s) => (
+                                            {packageOptions.map((s) => (
                                                 <option key={s._id} value={s.name}>
                                                     {s.name}
                                                 </option>
@@ -516,10 +488,10 @@ export default function ProductEdit() {
                 </div>
 
                 <div className="form-group">
-                    <h3><strong>Thương hiệu</strong></h3>
-                    <select value={brand} onChange={(e) => setBrand(e.target.value)}>
-                        <option value="">-- Chọn thương hiệu --</option>
-                        {brands.map((b) => (
+                    <h3><strong>{LABEL_ORIGIN} (tuỳ chọn)</strong></h3>
+                    <select value={origin} onChange={(e) => setOrigin(e.target.value)}>
+                        <option value="">-- Chọn {LABEL_ORIGIN.toLowerCase()} --</option>
+                        {origins.map((b) => (
                             <option key={b._id} value={b.name}>{b.name}</option>
                         ))}
                     </select>

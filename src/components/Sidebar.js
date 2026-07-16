@@ -6,6 +6,8 @@ import {
 } from "react-icons/fa";
 import { useState } from "react";
 import "./Sidebar.css";
+import { STORE_ADMIN_TITLE, STORE_STAFF_TITLE } from "../config/storeLabels";
+import { LABEL_ORIGIN, LABEL_PACKAGE } from "../config/storeLabels";
 import { useAdminAuth, isAdmin, isStaff } from "../contexts/AdminAuthContext";
 
 export default function Sidebar() {
@@ -25,7 +27,7 @@ export default function Sidebar() {
 
   return (
     <div className="sidebar">
-      <h2 className="logo">{userIsStaff ? "THỊT HEO — NHÂN VIÊN" : "THỊT HEO — QUẢN TRỊ"}</h2>
+      <h2 className="logo">{userIsStaff ? STORE_STAFF_TITLE : STORE_ADMIN_TITLE}</h2>
 
       <nav className="nav-links">
         {/* Menu cha: Bảng điều khiển - Only show for Admin */}
@@ -62,8 +64,8 @@ export default function Sidebar() {
           <>
             <NavLink to="/categories"><FaTags className="icon" /> Danh mục</NavLink>
             <NavLink to="/descriptions"><FaAlignLeft className="icon" /> Mô tả</NavLink>
-            <NavLink to="/brands"><FaShoppingBag className="icon" /> Thương hiệu</NavLink>
-            <NavLink to="/sizes"><FaTextHeight className="icon" /> Kích cỡ</NavLink>
+            <NavLink to="/origins"><FaShoppingBag className="icon" /> {LABEL_ORIGIN}</NavLink>
+            <NavLink to="/packages"><FaTextHeight className="icon" /> {LABEL_PACKAGE}</NavLink>
           </>
         )}
         

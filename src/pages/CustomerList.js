@@ -53,7 +53,7 @@ export default function CustomerList() {
 
       <div className="customer-filter">
         <Search
-          placeholder="Tìm theo tên, email, SĐT"
+          placeholder="Tìm theo tên hoặc SĐT"
           onSearch={(value) => setKeyword(value)}
           allowClear
           style={{ width: 300 }}
@@ -76,7 +76,6 @@ export default function CustomerList() {
             <tr>
               <th>Avatar</th>
               <th>Họ tên</th>
-              <th>Email</th>
               <th>SĐT</th>
               <th>Trạng thái</th>
               <th>Hành động</th>
@@ -84,9 +83,9 @@ export default function CustomerList() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="6">Đang tải dữ liệu...</td></tr>
+              <tr><td colSpan="5">Đang tải dữ liệu...</td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan="6">Không có dữ liệu người dùng.</td></tr>
+              <tr><td colSpan="5">Không có dữ liệu người dùng.</td></tr>
             ) : (
               users.map((user) => (
                 <tr key={user._id}>
@@ -114,7 +113,6 @@ export default function CustomerList() {
                     )}
                   </td>
                   <td>{user.full_name}</td>
-                  <td>{user.email}</td>
                   <td>{user.phone_number || "Chưa có"}</td>
                   <td style={{ color: user.is_account_locked ? "red" : "green" }}>
                     {user.is_account_locked ? "Bị khóa" : "Hoạt động"}

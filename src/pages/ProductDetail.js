@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./StyleWeb/ProductDetail.css";
 import { BASE_URL } from "../config";
+import { LABEL_ORIGIN, LABEL_PACKAGE } from "../config/storeLabels";
 import { useLocation } from "react-router-dom";
 
 
@@ -100,7 +101,7 @@ export default function ProductDetail() {
                     <tr>
                         <th>Giá nhập</th>
                         <th>Giá bán</th>
-                        <th>Thương hiệu</th>
+                        <th>{LABEL_ORIGIN}</th>
                         <th>Danh mục</th>
                         <th>Trạng thái</th>
                         <th>Tổng số lượng</th>
@@ -111,7 +112,7 @@ export default function ProductDetail() {
                     <tr>
                         <td>{product.import_price?.toLocaleString()}₫</td>
                         <td>{product.price?.toLocaleString()}₫</td>
-                        <td>{product.brand}</td>
+                        <td>{product.origin || product.brand}</td>
                         <td>{product.category}</td>
                         <td>{product.status}</td>
                         <td>{product.quantity}</td>
@@ -128,33 +129,21 @@ export default function ProductDetail() {
                 ))}
             </ul>
 
-            <h3><strong>Biến thể (Màu + Size + SL):</strong></h3>
+            <h3><strong>{LABEL_PACKAGE}:</strong></h3>
             <table className="variation-table">
                 <thead>
                     <tr>
-                        <th>Màu</th>
-                        <th>S</th>
-                        <th>M</th>
-                        <th>L</th>
-                        <th>XL</th>
+                        <th>{LABEL_PACKAGE}</th>
+                        <th>Số lượng</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {(() => {
-                        const grouped = {};
-                        product.variations?.forEach(v => {
-                            if (!grouped[v.color]) grouped[v.color] = {};
-                            grouped[v.color][v.size] = v.quantity;
-                        });
-                        return Object.entries(grouped).map(([color, sizes], idx) => (
-                            <tr key={idx}>
-                                <td>{color}</td>
-                                {["S", "M", "L", "XL"].map(size => (
-                                    <td key={size}>{sizes[size] || 0}</td>
-                                ))}
-                            </tr>
-                        ));
-                    })()}
+                    {product.variations?.map((v, idx) => (
+                        <tr key={idx}>
+                            <td>{v.package || v.size}</td>
+                            <td>{v.quantity}</td>
+                        </tr>
+                    ))}
                 </tbody>
             </table>
         </div>

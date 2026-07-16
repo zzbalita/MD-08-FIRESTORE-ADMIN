@@ -50,7 +50,8 @@
 /* màu riêng cho từng card */
 .card.total-orders { background: linear-gradient(135deg, #5da5e5, #00f2fe); }
 .card.total-revenue {background: linear-gradient(135deg, #f4d368, #fda085); }
-.card.cancelled-orders { background: linear-gradient(135deg, #ff758c, #ff7eb3);  }
+.card.pending-orders { background: linear-gradient(135deg, #ffd86f, #fc6262); }
+.card.confirmed-orders { background: linear-gradient(135deg, #6a85ff, #8f94fb); }
 .card.delivered-orders { background: linear-gradient(135deg, #75ff95, #0db65f); }
 .card.total-cost { background: linear-gradient(135deg, #75fff1, #0db6a5); }
 .card.total-profit { background: linear-gradient(135deg, #ffff6b, #eec937); }

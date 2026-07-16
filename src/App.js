@@ -7,8 +7,8 @@ import AdminLayout from "./layouts/AdminLayout";
 import PrivateRoute from "./components/PrivateRoute";
 import ProductAdd from "./pages/ProductAdd";
 import Categories from "./pages/Categories";
-import Brands from "./pages/Brands";
-import Sizes from "./pages/Sizes";
+import Origins from "./pages/Origins";
+import Packages from "./pages/Packages";
 import Descriptions from "./pages/Descriptions";
 import ProductDetail from "./pages/ProductDetail";
 import ProductEdit from "./pages/ProductEdit";
@@ -75,18 +75,18 @@ function App() {
           }
         />
         <Route
-          path="/brands"
+          path="/origins"
           element={
             <AdminLayout>
-              <Brands />
+              <Origins />
             </AdminLayout>
           }
         />
         <Route
-          path="/sizes"
+          path="/packages"
           element={
             <AdminLayout>
-              <Sizes />
+              <Packages />
             </AdminLayout>
           }
         />

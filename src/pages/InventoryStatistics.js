@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { BASE_URL } from "../config";
+import { LABEL_ORIGIN } from "../config/storeLabels";
 import "./StyleWeb/InventoryStatistics.css";
 import { useAdminAuth } from "../contexts/AdminAuthContext";
 
@@ -114,7 +115,7 @@ export default function InventoryStatistics() {
                       <th>Hình ảnh</th>
                       <th>Tên sản phẩm</th>
                       <th>Danh mục</th>
-                      <th>Thương hiệu</th>
+                      <th>{LABEL_ORIGIN}</th>
                       <th>Giá bán</th>
                       <th>Số lượng tồn</th>
                       <th>Trạng thái</th>
@@ -143,7 +144,7 @@ export default function InventoryStatistics() {
                           </td>
                           <td>{product.name}</td>
                           <td>{product.category || "Không rõ"}</td>
-                          <td>{product.brand || "Không rõ"}</td>
+                          <td>{product.origin || product.brand || "Không rõ"}</td>
                           <td>{(product.price || 0).toLocaleString()} ₫</td>
                           <td style={{ fontWeight: "bold", color: product.totalStock > 0 ? "#28a745" : "#dc3545" }}>
                             {(product.totalStock || 0).toLocaleString()}
