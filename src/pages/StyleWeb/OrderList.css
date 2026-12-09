@@ -2,21 +2,23 @@
 
 .order-page {
   padding: 24px;
-  height: 100vh; 
-  background-color: white;
+  min-height: 100vh;
+  background-color: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  font-family: 'Segoe UI', sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 .order-page h1 {
   font-size: 22px;
   font-weight: 600;
+  color: #111827;
   margin-bottom: 16px;
 }
 
 .order-filters {
   display: flex;
+  align-items: center;
   gap: 12px;
   margin-bottom: 20px;
   flex-wrap: wrap;
@@ -25,98 +27,131 @@
 .order-filters input,
 .order-filters select {
   padding: 8px 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: #ffffff;
+  color: #1f2937;
 }
 
 .order-filters button {
   background-color: #2563eb;
-  color: white;
+  color: #ffffff;
   border: none;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
+  font-size: 14px;
 }
 
 .order-filters button:hover {
-  background-color: #1e40af;
+  background-color: #1d4ed8;
 }
 
 .order-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .order-table th,
 .order-table td {
-  border: 1px solid #e5e7eb;
-  padding: 10px 12px;
-  text-align: center;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.order-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.order-table tbody tr:hover {
+  background-color: #f9fafb;
 }
 
 .order-table th {
-  background-color: #f3f4f6;
+  background-color: #f8fafc;
+  color: #374151;
   font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .status-label {
-  padding: 4px 8px;
+  padding: 4px 10px;
   font-size: 12px;
-  border-radius: 6px;
-  font-weight: 500;
+  border-radius: 9999px;
+  font-weight: 600;
   display: inline-block;
+  white-space: nowrap;
 }
 
 .status-pending {
-  background-color: #e2e90c;
-  color: white;
+  background-color: #fef3c7;
+  color: #92400e;
 }
+
 .status-confirmed {
-  background-color: #e90c9f;
-  color: white;
+  background-color: #dbeafe;
+  color: #1e40af;
 }
 
 .status-processing {
-  background-color: #3b82f6;
-  color: white;
+  background-color: #e0e7ff;
+  color: #3730a3;
 }
 
 .status-shipping {
-  background-color: #0ea5e9;
-  color: white;
+  background-color: #e0f2fe;
+  color: #075985;
 }
 
 .status-delivered {
-  background-color: #10b981;
-  color: white;
+  background-color: #d1fae5;
+  color: #065f46;
 }
 
 .status-cancelled {
-  background-color: #ef4444;
-  color: white;
+  background-color: #fee2e2;
+  color: #991b1b;
 }
 
 .payment-tag {
-  padding: 4px 8px;
-  background-color: black;
-  color: white;
+  padding: 4px 10px;
+  background-color: #f3f4f6;
+  color: #374151;
   font-size: 12px;
-  border-radius: 6px;
+  font-weight: 500;
+  border-radius: 9999px;
   display: inline-block;
+  white-space: nowrap;
+}
+
+.payment-tag.online {
+  background-color: #ede9fe;
+  color: #5b21b6;
 }
 
 .order-action-btn {
-  background-color: #3b82f6;
-  color: white;
+  background-color: #2563eb;
+  color: #ffffff;
   font-size: 12px;
+  font-weight: 500;
   padding: 6px 12px;
   border-radius: 6px;
   cursor: pointer;
   border: none;
+  text-decoration: none;
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .order-action-btn:hover {
-  background-color: #2563eb;
+  background-color: #1d4ed8;
 }

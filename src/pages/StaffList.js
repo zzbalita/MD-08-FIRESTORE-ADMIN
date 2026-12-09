@@ -14,6 +14,7 @@ export default function StaffList() {
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("");
+  const [idQuery, setIdQuery] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -90,6 +91,13 @@ export default function StaffList() {
           <p>Admin duyệt, khóa hoặc xóa tài khoản nhân viên.</p>
         </div>
         <div className="staff-actions">
+          <input
+            type="text"
+            placeholder="Tìm theo mã NV (vd: NV001)..."
+            value={idQuery}
+            onChange={(e) => setIdQuery(e.target.value)}
+            style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db" }}
+          />
           <label>
             Lọc trạng thái:
             <select
@@ -114,6 +122,7 @@ export default function StaffList() {
           <table className="staff-table">
             <thead>
               <tr>
+                <th>Mã NV</th>
                 <th>Họ tên</th>
                 <th>Số điện thoại</th>
                 <th>Email</th>
@@ -123,15 +132,25 @@ export default function StaffList() {
               </tr>
             </thead>
             <tbody>
-              {staff.length === 0 ? (
+              {(() => {
+                const q = idQuery.trim().toLowerCase();
+                const filteredStaff = q
+                  ? staff.filter(
+                      (item) =>
+                        (item.staffCode || item.staff_code || "").toLowerCase().includes(q) ||
+                        (item._id || item.id || "").toLowerCase().includes(q)
+                    )
+                  : staff;
+                return filteredStaff.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: "center" }}>
+                  <td colSpan={7} style={{ textAlign: "center" }}>
                     Không có nhân viên nào.
                   </td>
                 </tr>
               ) : (
-                staff.map((item) => (
+                filteredStaff.map((item) => (
                   <tr key={item._id}>
+                    <td><strong>{item.staffCode || item.staff_code || "—"}</strong></td>
                     <td>
                       <button
                         className="link-button"
@@ -174,7 +193,8 @@ export default function StaffList() {
                     </td>
                   </tr>
                 ))
-              )}
+              );
+              })()}
             </tbody>
           </table>
         </div>

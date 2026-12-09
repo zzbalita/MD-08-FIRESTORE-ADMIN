@@ -80,7 +80,7 @@ export default function Sidebar({ onClose }) {
         <NavLink to="/customers"><FaUsers className="icon" /> Khách hàng</NavLink>
         <NavLink to="/reviews"><FaStar className="icon" /> Đánh giá</NavLink>
         <NavLink to="/chat"><FaComments className="icon" /> Chăm sóc khách hàng</NavLink>
-        <NavLink to="/guest-qr"><FaQrcode className="icon" /> QR in giấy (test)</NavLink>
+        <NavLink to="/guest-qr"><FaQrcode className="icon" /> Mã QR tại quầy</NavLink>
         
         {/* Staff management - Admin only */}
         {userIsAdmin && (

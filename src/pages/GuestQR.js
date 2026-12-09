@@ -48,7 +48,7 @@ export default function GuestQR() {
     const lan = lanStoreGuess() || "http://192.168.1.3:5173";
     list.push({ label: "Wi‑Fi (máy này)", value: lan });
     list.push({
-      label: "Store trên Vercel",
+      label: "Cửa hàng trực tuyến",
       value: "https://md-08-firestore-store.vercel.app",
     });
     if (ENV_STORE_URL && !list.some((p) => p.value === ENV_STORE_URL.replace(/\/$/, ""))) {
@@ -144,7 +144,7 @@ export default function GuestQR() {
         <div style={styles.warning}>
           ⚠️ <code>localhost</code> không mở được từ điện thoại. Chọn{" "}
           <strong>Wi‑Fi (máy này)</strong> (cùng mạng Wi‑Fi) hoặc{" "}
-          <strong>Store trên Vercel</strong> (cần API đang chạy trên cloud).
+          <strong>Cửa hàng trực tuyến</strong> (cần máy chủ đang hoạt động).
         </div>
       )}
 

@@ -15,6 +15,7 @@ const statusMap = {
   pending: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',
   delivered: 'Đã giao hàng',
+  cancelled: 'Đã hủy',
 };
 
 
@@ -84,6 +85,7 @@ export default function OrderList() {
                   <th>Khách hàng</th>
                   <th>Tổng tiền</th>
                   <th>Trạng thái</th>
+                  <th>Người xử lý</th>
                   <th>Ngày đặt</th>
                   <th>Thanh toán</th>
                   <th>Hành động</th>
@@ -92,11 +94,11 @@ export default function OrderList() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="7" className="text-center py-4">Đang tải đơn hàng...</td>
+                    <td colSpan="8" className="text-center py-4">Đang tải đơn hàng...</td>
                   </tr>
                 ) : orders.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="text-center py-4 text-gray-500">
+                    <td colSpan="8" className="text-center py-4 text-gray-500">
                       Không có đơn hàng nào.
                     </td>
                   </tr>
@@ -113,10 +115,15 @@ export default function OrderList() {
                           {statusMap[order.status] || 'Không rõ'}
                         </span>
                       </td>
+                      <td>
+                        {order.handled_by
+                          ? (order.handled_by.name || 'Nhân viên')
+                          : '—'}
+                      </td>
                       <td>{new Date(order.createdAt).toLocaleString()}</td>
                       <td>
                         <span className={`payment-tag ${order.payment_method === 'vnpay' ? 'online' : 'cod'}`}>
-                          {order.payment_method === 'vnpay' ? 'ONLINE' : 'COD'}
+                          {order.payment_method === 'vnpay' ? 'Chuyển khoản' : 'Tiền mặt'}
                         </span>
                       </td>
                       <td>

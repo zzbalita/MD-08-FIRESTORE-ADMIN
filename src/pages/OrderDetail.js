@@ -16,6 +16,7 @@ const statusMap = {
     pending: 'Chờ xác nhận',
     confirmed: 'Đã xác nhận',
     delivered: 'Đã giao hàng',
+    cancelled: 'Đã hủy',
 };
 
 const getAvailableStatusOptions = (currentStatus) => {
@@ -116,6 +117,14 @@ export default function OrderDetail() {
                     <tr>
                         <td><strong>Trạng thái</strong></td>
                         <td>{statusMap[order.status] || order.status}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Người xử lý</strong></td>
+                        <td>
+                            {order.handled_by
+                                ? (order.handled_by.name || 'Nhân viên')
+                                : 'Chưa có người xử lý'}
+                        </td>
                     </tr>
                     <tr>
                         <td><strong>Phương thức thanh toán</strong></td>
