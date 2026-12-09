@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../config";
-import "./StyleWeb/Login.css";
+import "./StyleWeb/Register.css";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -11,9 +11,18 @@ export default function ForgotPassword() {
   const [step, setStep] = useState(1);
   const navigate = useNavigate();
 
+  const authHeaders = () => {
+    const token = localStorage.getItem("adminToken");
+    return token ? { Authorization: `Bearer ${token}` } : undefined;
+  };
+
   const handleSendOTP = async () => {
     try {
-      await axios.post(`${BASE_URL}/api/admin/send-otp`, { email });
+      await axios.post(
+        `${BASE_URL}/api/admin/send-otp`,
+        { email },
+        { headers: authHeaders() }
+      );
       alert("✅ Mã OTP đã được gửi tới email!");
       setStep(2);
     } catch (err) {
@@ -23,28 +32,35 @@ export default function ForgotPassword() {
 
   const handleResetPassword = async () => {
     try {
-      await axios.post(`${BASE_URL}/api/admin/reset-password`, {
-        email,
-        code: otp,
-        newPassword,
-      });
-      alert("✅ Mật khẩu đã được đặt lại, hãy đăng nhập lại!");
-      navigate("/login");
+      await axios.post(
+        `${BASE_URL}/api/admin/reset-password`,
+        {
+          email,
+          code: otp,
+          newPassword,
+        },
+        { headers: authHeaders() }
+      );
+      alert("✅ Mật khẩu đã được đặt lại thành công!");
+      navigate("/staff");
     } catch (err) {
       alert(err.response?.data?.message || "❌ Đặt lại mật khẩu thất bại");
     }
   };
 
   return (
-    <div className="login-container">
+    <div className="register-container">
       <form
-        className="login-form"
+        className="register-form"
         onSubmit={(e) => {
           e.preventDefault();
           step === 1 ? handleSendOTP() : handleResetPassword();
         }}
       >
-        <h2>Quên mật khẩu</h2>
+        <h2>Đặt lại mật khẩu</h2>
+        <p style={{ textAlign: "center", color: "#666", fontSize: "14px", marginBottom: "20px" }}>
+          Gửi mã OTP qua email để đặt lại mật khẩu cho tài khoản quản trị hoặc nhân viên.
+        </p>
 
         <div className="input-group">
           <label>Email</label>
@@ -83,14 +99,13 @@ export default function ForgotPassword() {
           </>
         )}
 
-        <button type="submit" className="login-button">
+        <button type="submit" className="register-button">
           {step === 1 ? "Gửi mã xác nhận" : "Đặt lại mật khẩu"}
         </button>
 
-        <div className="login-link">
-          <span>Đã nhớ mật khẩu? </span>
-          <button type="button" onClick={() => navigate("/login")}>
-            Đăng nhập
+        <div className="register-link">
+          <button type="button" onClick={() => navigate("/staff")}>
+            ← Quay lại danh sách nhân viên
           </button>
         </div>
       </form>

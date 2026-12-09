@@ -63,13 +63,6 @@ export default function Login() {
         <button type="submit" className="login-button">
           Đăng nhập
         </button>
-
-        <div className="login-link">
-          <span>Quên mật khẩu? </span>
-          <button type="button" onClick={() => navigate("/forgot-password")}>
-            Lấy lại mật khẩu
-          </button>
-        </div>
       </form>
     </div>
   );

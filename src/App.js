@@ -47,6 +47,7 @@ const dashboardRoutes = [
   { path: "/statistics/inventory", element: <InventoryStatistics />, permission: "view_statistics" },
   { path: "/chat", element: <AdminChatDashboard /> },
   { path: "/change-password", element: <ChangePassword /> },
+  { path: "/forgot-password", element: <ForgotPassword />, permission: "manage_staff" },
   { path: "/staff", element: <StaffList />, permission: "manage_staff" },
   { path: "/staff/register", element: <Register />, permission: "manage_staff" },
   { path: "/staff/:id", element: <StaffDetail />, permission: "manage_staff" },
@@ -61,7 +62,6 @@ function App() {
         {/* Public routes */}
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         {dashboardRoutes.map(({ path, element, permission }) => (
           <Route

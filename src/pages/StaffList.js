@@ -113,6 +113,13 @@ export default function StaffList() {
           <button onClick={fetchStaff}>Làm mới</button>
           <button
             type="button"
+            onClick={() => navigate("/forgot-password")}
+            className="secondary"
+          >
+            Đặt lại mật khẩu
+          </button>
+          <button
+            type="button"
             onClick={() => navigate("/staff/register")}
             style={{ backgroundColor: "#2563eb", color: "#fff" }}
           >
