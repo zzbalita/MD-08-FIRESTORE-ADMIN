@@ -70,13 +70,6 @@ export default function Login() {
             Lấy lại mật khẩu
           </button>
         </div>
-
-        <div className="login-link" style={{ marginTop: "12px" }}>
-          <span>Chưa có tài khoản? </span>
-          <button type="button" onClick={() => navigate("/register")}>
-            Đăng ký nhân viên
-          </button>
-        </div>
       </form>
     </div>
   );

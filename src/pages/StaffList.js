@@ -111,6 +111,13 @@ export default function StaffList() {
             </select>
           </label>
           <button onClick={fetchStaff}>Làm mới</button>
+          <button
+            type="button"
+            onClick={() => navigate("/staff/register")}
+            style={{ backgroundColor: "#2563eb", color: "#fff" }}
+          >
+            + Đăng ký nhân viên
+          </button>
         </div>
       </div>
 

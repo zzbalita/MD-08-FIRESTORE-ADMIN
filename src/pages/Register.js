@@ -77,9 +77,12 @@ export default function Register() {
         username: form.username.trim() || undefined,
       };
 
-      await axios.post(`${BASE_URL}/api/admin/register`, registerData);
-      alert("✅ Đăng ký thành công! Vui lòng chờ admin phê duyệt trước khi đăng nhập.");
-      navigate("/login");
+      const token = localStorage.getItem("adminToken");
+      const res = await axios.post(`${BASE_URL}/api/admin/register`, registerData, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      alert(res.data?.message || "Tạo tài khoản nhân viên thành công!");
+      navigate("/staff");
     } catch (err) {
       const errorMessage = err.response?.data?.message || "Lỗi đăng ký. Vui lòng thử lại.";
       alert(errorMessage);
@@ -94,7 +97,7 @@ export default function Register() {
       <form className="register-form" onSubmit={handleRegister}>
         <h2>Đăng ký tài khoản Nhân viên</h2>
         <p style={{ textAlign: "center", color: "#666", fontSize: "14px", marginBottom: "20px" }}>
-          Tạo tài khoản nhân viên để quản lý hệ thống. Admin sẽ duyệt yêu cầu trước khi bạn có thể đăng nhập.
+          Tạo tài khoản nhân viên mới từ trang quản trị. Tài khoản sẽ được kích hoạt ngay.
         </p>
 
         <div className="input-group">
@@ -182,9 +185,8 @@ export default function Register() {
         </button>
 
         <div className="register-link">
-          <span>Bạn đã có tài khoản? </span>
-          <button type="button" onClick={() => navigate("/login")}>
-            Đăng nhập
+          <button type="button" onClick={() => navigate("/staff")}>
+            ← Quay lại danh sách nhân viên
           </button>
         </div>
       </form>

@@ -1,19 +1,18 @@
 .register-container {
-  min-height: 100vh;
   display: flex;
   justify-content: center;
-  align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
+  align-items: flex-start;
+  padding: 24px 16px;
 }
 
 .register-form {
   width: 100%;
-  max-width: 420px;
-  padding: 40px;
+  max-width: 460px;
+  padding: 32px;
   background: white;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 
 .register-form h2 {
