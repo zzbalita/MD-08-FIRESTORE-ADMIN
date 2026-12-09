@@ -26,3 +26,6 @@
 .env.test.local
 .env.production.local
 .vercel
+
+# Local-only project notes (not tracked in git)
+STATE.md
