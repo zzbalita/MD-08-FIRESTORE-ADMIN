@@ -1,8 +1,8 @@
 import { NavLink } from "react-router-dom";
 import {
-  FaChartPie, FaBoxOpen, FaTags, FaClipboardList, FaUsers, FaCogs,
+  FaChartPie, FaBoxOpen, FaTags, FaClipboardList, FaUsers, FaKey,
   FaShoppingBag, FaTextHeight, FaAlignLeft, FaChevronDown, FaChevronRight,
-  FaComments, FaUserTie, FaStar, FaQrcode, FaTimes
+  FaComments, FaUserTie, FaStar, FaQrcode, FaTimes, FaSignOutAlt
 } from "react-icons/fa";
 import { useState } from "react";
 import "./Sidebar.css";
@@ -12,7 +12,6 @@ import { useAdminAuth, isAdmin, isStaff } from "../contexts/AdminAuthContext";
 
 export default function Sidebar({ onClose }) {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { adminInfo } = useAdminAuth();
   const userIsAdmin = isAdmin(adminInfo);
   const userIsStaff = isStaff(adminInfo);
@@ -86,41 +85,41 @@ export default function Sidebar({ onClose }) {
         {userIsAdmin && (
           <NavLink to="/staff"><FaUserTie className="icon" /> Nhân viên</NavLink>
         )}
+      </nav>
 
-        {/* Menu cha: Cài đặt */}
-        <div
-          className="menu-parent"
-          onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-        >
-          <FaCogs className="icon" />
-          <span style={{ flex: 1 }}>Cài đặt</span>
-          {isSettingsOpen ? (
-            <FaChevronDown className="arrow-icon" />
-          ) : (
-            <FaChevronRight className="arrow-icon" />
-          )}
-        </div>
-
-        {isSettingsOpen && (
-          <div className="submenu">
-            <NavLink to="/change-password">Đổi mật khẩu</NavLink>
-            <button
-              onClick={handleLogout}
-              style={{
-                backgroundColor: "#e63946",
-                color: "#fff",
-                padding: "10px 20px",
-                border: "none",
-                borderRadius: "8px",
-                cursor: "pointer",
-                fontWeight: "bold"
-              }}
-            >
-              Đăng xuất
-            </button>
+      {/* Khu vực tài khoản & cài đặt ở cuối thanh bên */}
+      <div className="sidebar-footer">
+        {adminInfo && (
+          <div className="sidebar-user">
+            <div className="sidebar-user-avatar">
+              {(adminInfo.name || adminInfo.username || "A").charAt(0).toUpperCase()}
+            </div>
+            <div className="sidebar-user-meta">
+              <div className="sidebar-user-name">
+                {adminInfo.name || adminInfo.username || "Tài khoản"}
+              </div>
+              <div className="sidebar-user-role">
+                {userIsStaff ? "Nhân viên" : "Quản trị viên"}
+              </div>
+            </div>
           </div>
         )}
-      </nav>
+
+        <div className="sidebar-footer-actions">
+          <NavLink to="/change-password" className="sidebar-settings-link">
+            <FaKey className="icon" />
+            <span>Đổi mật khẩu</span>
+          </NavLink>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="sidebar-logout-btn"
+          >
+            <FaSignOutAlt className="icon" />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
