@@ -1,24 +1,22 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import axios from 'axios';
 
 const AdminAuthContext = createContext();
 
 export const AdminAuthProvider = ({ children }) => {
-  const [adminToken, setAdminToken] = useState(null);
-  const [adminInfo, setAdminInfo] = useState(null);
-
-  useEffect(() => {
-    const storedToken = localStorage.getItem('adminToken');
-    const storedAdmin = localStorage.getItem('adminInfo');
-
-    if (storedToken) {
-      setAdminToken(storedToken);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
+  // Read storage synchronously so pages fetching on mount already have the token.
+  const [adminToken, setAdminToken] = useState(() => {
+    const stored = localStorage.getItem('adminToken');
+    if (stored) axios.defaults.headers.common['Authorization'] = `Bearer ${stored}`;
+    return stored;
+  });
+  const [adminInfo, setAdminInfo] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('adminInfo')) || null;
+    } catch {
+      return null;
     }
-    if (storedAdmin) {
-      setAdminInfo(JSON.parse(storedAdmin));
-    }
-  }, []);
+  });
 
   const login = (token, adminData) => {
     setAdminToken(token);

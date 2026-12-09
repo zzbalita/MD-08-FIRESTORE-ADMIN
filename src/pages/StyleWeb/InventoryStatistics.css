@@ -193,27 +193,7 @@ img {
     width: 100%;
   }
 
-  table, thead, tbody, th, td, tr {
-    display: block;
-  }
-
-  thead tr {
-    display: none;
-  }
-
-  tbody td {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 5px;
-  }
-
-  tbody td::before {
-    content: attr(data-label);
-    font-weight: bold;
-    flex: 1;
-  }
-
-  img {
+  .inventory-page img {
     max-width: 60px;
     max-height: 60px;
   }

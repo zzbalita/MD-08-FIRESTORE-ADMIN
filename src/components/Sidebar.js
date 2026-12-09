@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   FaChartPie, FaBoxOpen, FaTags, FaClipboardList, FaUsers, FaCogs,
   FaShoppingBag, FaTextHeight, FaAlignLeft, FaChevronDown, FaChevronRight,
-  FaComments, FaUserTie, FaStar, FaQrcode
+  FaComments, FaUserTie, FaStar, FaQrcode, FaTimes
 } from "react-icons/fa";
 import { useState } from "react";
 import "./Sidebar.css";
@@ -10,7 +10,7 @@ import { STORE_ADMIN_TITLE, STORE_STAFF_TITLE } from "../config/storeLabels";
 import { LABEL_ORIGIN, LABEL_PACKAGE } from "../config/storeLabels";
 import { useAdminAuth, isAdmin, isStaff } from "../contexts/AdminAuthContext";
 
-export default function Sidebar() {
+export default function Sidebar({ onClose }) {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { adminInfo } = useAdminAuth();
@@ -27,7 +27,14 @@ export default function Sidebar() {
 
   return (
     <div className="sidebar">
-      <h2 className="logo">{userIsStaff ? STORE_STAFF_TITLE : STORE_ADMIN_TITLE}</h2>
+      <div className="sidebar-header">
+        <h2 className="logo">{userIsStaff ? STORE_STAFF_TITLE : STORE_ADMIN_TITLE}</h2>
+        {onClose && (
+          <button type="button" className="sidebar-close-btn" onClick={onClose} aria-label="Đóng menu">
+            <FaTimes />
+          </button>
+        )}
+      </div>
 
       <nav className="nav-links">
         {/* Menu cha: Bảng điều khiển - Only show for Admin */}
@@ -73,7 +80,7 @@ export default function Sidebar() {
         <NavLink to="/customers"><FaUsers className="icon" /> Khách hàng</NavLink>
         <NavLink to="/reviews"><FaStar className="icon" /> Đánh giá</NavLink>
         <NavLink to="/chat"><FaComments className="icon" /> Chăm sóc khách hàng</NavLink>
-        <NavLink to="/guest-qr"><FaQrcode className="icon" /> Mã QR khách</NavLink>
+        <NavLink to="/guest-qr"><FaQrcode className="icon" /> QR in giấy (test)</NavLink>
         
         {/* Staff management - Admin only */}
         {userIsAdmin && (

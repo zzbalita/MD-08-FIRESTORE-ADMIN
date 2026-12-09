@@ -1,0 +1,177 @@
+/* Shared responsive rules for every page rendered inside AdminLayout. */
+
+.admin-content img,
+.admin-content video {
+  max-width: 100%;
+}
+
+.admin-content input,
+.admin-content select,
+.admin-content textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-content input[type="checkbox"],
+.admin-content input[type="radio"] {
+  width: auto;
+}
+
+/* Products page manages its own inner scroll; account for the sticky top bar. */
+.admin-content .product-page {
+  height: calc(100vh - var(--topbar-height, 56px));
+  min-height: 0;
+}
+
+/* Ant Design tables scroll sideways instead of overflowing the page. */
+.admin-content .ant-table-content,
+.admin-content .ant-table-body {
+  overflow-x: auto !important;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 991px) {
+  .admin-content .stat-cards,
+  .admin-content .stats-cards {
+    flex-wrap: wrap;
+  }
+
+  .admin-content .stat-cards .card,
+  .admin-content .stats-cards > * {
+    flex: 1 1 calc(50% - 20px);
+    min-width: 0;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 768px) {
+  /* Plain HTML tables become horizontally scrollable blocks. */
+  .admin-content table:not(.ant-table-content table):not(.ant-table-body table):not(.ant-picker-content) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  /* Tighter page padding. */
+  .admin-content .product-page,
+  .admin-content .statistics-container,
+  .admin-content .inventory-page,
+  .admin-content .order-page,
+  .admin-content .admin-chat-container,
+  .admin-content .staff-container,
+  .admin-content .product-add-container,
+  .admin-content .product-detail-container,
+  .admin-content .order-detail-page,
+  .admin-content .customer-detail-container {
+    padding: 12px !important;
+    margin: 0 !important;
+    border-radius: 0;
+  }
+
+  /* Fixed-width forms fit the screen. */
+  .admin-content .change-password-container {
+    width: auto;
+    margin: 16px 12px;
+  }
+
+  /* Products: page scrolls normally, cards stack. */
+  .admin-content .product-page {
+    height: auto;
+  }
+
+  .admin-content .product-scroll-container {
+    overflow: visible;
+  }
+
+  .admin-content .product-list {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-content .product-card img {
+    width: 100%;
+  }
+
+  .admin-content .main-image {
+    width: 100%;
+    height: auto;
+  }
+
+  /* Headers and toolbars wrap instead of squeezing. */
+  .admin-content .product-header,
+  .admin-content .product-search,
+  .admin-content .category-header,
+  .admin-content .brand-header,
+  .admin-content .description-header,
+  .admin-content .customer-filter,
+  .admin-content .order-filters,
+  .admin-content .reviews-filter,
+  .admin-content .reviews-summary,
+  .admin-content .staff-header,
+  .admin-content .staff-actions,
+  .admin-content .detail-header,
+  .admin-content .header-section,
+  .admin-content .status-update-section,
+  .admin-content .filters,
+  .admin-content .filter-bar {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 10px;
+  }
+
+  .admin-content .product-search input,
+  .admin-content .product-search select,
+  .admin-content .customer-filter input,
+  .admin-content .customer-filter .ant-input-affix-wrapper,
+  .admin-content .customer-filter .ant-select,
+  .admin-content .order-filters > *,
+  .admin-content .filters select,
+  .admin-content .filters input {
+    flex: 1 1 140px;
+    width: auto !important;
+    min-width: 0;
+  }
+
+  /* Statistic cards: two per row, then one per row on very small phones. */
+  .admin-content .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .admin-content .stat-cards .card p {
+    font-size: 22px;
+  }
+
+  /* Chat: session list above the conversation. */
+  .admin-content .admin-chat-content {
+    flex-direction: column;
+  }
+
+  .admin-content h1 {
+    font-size: 22px;
+  }
+
+  .admin-content h2 {
+    font-size: 19px;
+  }
+
+  /* Ant Design modals fit the screen. */
+  .ant-modal {
+    max-width: calc(100vw - 24px) !important;
+    margin: 12px auto;
+  }
+}
+
+@media (max-width: 359px) {
+  .admin-content .stat-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-content .stat-cards .card,
+  .admin-content .stats-cards > * {
+    flex-basis: 100%;
+  }
+}

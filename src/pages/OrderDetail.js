@@ -148,7 +148,14 @@ export default function OrderDetail() {
                             <tr>
                                 <td><strong>Địa chỉ</strong></td>
                                 <td>
-                                    {order.address.street}, {order.address.ward}, {order.address.district}, {order.address.province}
+                                    {[
+                                      order.address.street,
+                                      order.address.ward,
+                                      order.address.district,
+                                      order.address.province,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(", ")}
                                 </td>
                             </tr>
                         </tbody>

@@ -22,11 +22,6 @@ const AdminChatDashboard = () => {
   // Check if user is admin or staff
   const isAdminOrStaff = adminInfo?.role === 'admin' || adminInfo?.role === 'staff';
 
-  // Debug logging
-  console.log('Admin Info:', adminInfo);
-  console.log('Admin Token:', adminToken);
-  console.log('Is Admin or Staff:', isAdminOrStaff);
-
   useEffect(() => {
     if (adminInfo && adminToken && isAdminOrStaff) {
       loadAdminChats();

@@ -1,0 +1,100 @@
+:root {
+  --sidebar-width: 250px;
+  --topbar-height: 56px;
+}
+
+.admin-layout {
+  min-height: 100vh;
+}
+
+.admin-layout .sidebar {
+  transition: transform 0.25s ease, visibility 0s linear 0s;
+  z-index: 1000;
+}
+
+.admin-layout.sidebar-closed .sidebar {
+  transform: translateX(-100%);
+  box-shadow: none;
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.admin-main {
+  min-height: 100vh;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-attachment: fixed;
+  transition: margin-left 0.25s ease;
+}
+
+.admin-layout.is-desktop.sidebar-open .admin-main {
+  margin-left: var(--sidebar-width);
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.admin-menu-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e1e2d;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.admin-menu-btn:hover {
+  background: #f3f4f6;
+}
+
+.admin-menu-btn:focus-visible {
+  outline: 3px solid #007bff;
+  outline-offset: 2px;
+}
+
+.admin-topbar-title {
+  font-weight: 700;
+  font-size: 17px;
+  color: #1e1e2d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.admin-layout.is-mobile .sidebar {
+  width: min(280px, 85vw);
+}

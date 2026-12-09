@@ -1,0 +1,8 @@
+{
+  "appId": "vn.firestore.admin",
+  "appName": "FireStore Admin",
+  "webDir": "build",
+  "server": {
+    "androidScheme": "https"
+  }
+}

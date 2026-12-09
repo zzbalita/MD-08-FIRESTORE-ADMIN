@@ -27,6 +27,32 @@ import StaffDetail from "./pages/StaffDetail";
 import Reviews from "./pages/Reviews";
 import GuestQR from "./pages/GuestQR";
 
+// Every dashboard page requires login; `permission` matches hasPermission() in AdminAuthContext.
+const dashboardRoutes = [
+  { path: "/dashboard", element: <Dashboard /> },
+  { path: "/products", element: <Products /> },
+  { path: "/products/add", element: <ProductAdd /> },
+  { path: "/products/:id", element: <ProductDetail /> },
+  { path: "/products/edit/:id", element: <ProductEdit /> },
+  { path: "/categories", element: <Categories />, permission: "manage_taxonomy" },
+  { path: "/origins", element: <Origins />, permission: "manage_taxonomy" },
+  { path: "/packages", element: <Packages />, permission: "manage_taxonomy" },
+  { path: "/descriptions", element: <Descriptions />, permission: "manage_taxonomy" },
+  { path: "/customers", element: <CustomerList /> },
+  { path: "/admin/customers/:id", element: <CustomerDetail /> },
+  { path: "/orders", element: <OrderList /> },
+  { path: "/admin/orders/:id", element: <OrderDetail /> },
+  { path: "/statistics/products", element: <ProductStatistics />, permission: "view_statistics" },
+  { path: "/statistics/orders", element: <OrderStatistics />, permission: "view_statistics" },
+  { path: "/statistics/inventory", element: <InventoryStatistics />, permission: "view_statistics" },
+  { path: "/chat", element: <AdminChatDashboard /> },
+  { path: "/change-password", element: <ChangePassword /> },
+  { path: "/staff", element: <StaffList />, permission: "manage_staff" },
+  { path: "/staff/:id", element: <StaffDetail />, permission: "manage_staff" },
+  { path: "/reviews", element: <Reviews /> },
+  { path: "/guest-qr", element: <GuestQR /> },
+];
+
 function App() {
   return (
     <Router>
@@ -37,195 +63,17 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
-        {/* Admin routes - được bảo vệ */}
-        <Route
-          path="/dashboard"
-          element={
-            <PrivateRoute>
-              <AdminLayout>
-                <Dashboard />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/products"
-          element={
-            <PrivateRoute>
-              <AdminLayout>
-                <Products />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/products/add"
-          element={
-            <AdminLayout>
-              <ProductAdd />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/categories"
-          element={
-            <AdminLayout>
-              <Categories />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/origins"
-          element={
-            <AdminLayout>
-              <Origins />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/packages"
-          element={
-            <AdminLayout>
-              <Packages />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/descriptions"
-          element={
-            <AdminLayout>
-              <Descriptions />
-            </AdminLayout>
-          } />
-        <Route path="/products/:id"
-          element={
-            <AdminLayout>
-              <ProductDetail />
-            </AdminLayout>
-          } />
-        <Route path="/products/edit/:id"
-          element={
-            <AdminLayout>
-              <ProductEdit />
-            </AdminLayout>
-          } />
-
-        <Route path="/customers"
-          element={
-            <AdminLayout>
-              <CustomerList />
-            </AdminLayout>
-          } />
-        <Route
-          path="/chat"
-          element={
-            <PrivateRoute>
-              <AdminLayout>
-                <AdminChatDashboard />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-
-        <Route path="/admin/customers/:id"
-          element={
-            <AdminLayout>
-              <CustomerDetail />
-            </AdminLayout>
-
-          } />
-        <Route
-          path="/orders"
-          element={
-            <PrivateRoute>
-              <AdminLayout>
-                <OrderList />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/admin/orders/:id"
-          element={
-            <PrivateRoute>
-              <AdminLayout>
-                <OrderDetail />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/statistics/products"
-          element={
-            <AdminLayout>
-              <ProductStatistics />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/statistics/orders"
-          element={
-            <AdminLayout>
-              <OrderStatistics />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/statistics/inventory"
-          element={
-            <AdminLayout>
-              <InventoryStatistics />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/change-password"
-          element={
-            <AdminLayout>
-              <ChangePassword />
-            </AdminLayout>
-          }
-        />
-        <Route
-          path="/staff"
-          element={
-            <PrivateRoute requiredPermission="manage_staff">
-              <AdminLayout>
-                <StaffList />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/staff/:id"
-          element={
-            <PrivateRoute requiredPermission="manage_staff">
-              <AdminLayout>
-                <StaffDetail />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/reviews"
-          element={
-            <PrivateRoute>
-              <AdminLayout>
-                <Reviews />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/guest-qr"
-          element={
-            <PrivateRoute>
-              <AdminLayout>
-                <GuestQR />
-              </AdminLayout>
-            </PrivateRoute>
-          }
-        />
+        {dashboardRoutes.map(({ path, element, permission }) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <PrivateRoute requiredPermission={permission}>
+                <AdminLayout>{element}</AdminLayout>
+              </PrivateRoute>
+            }
+          />
+        ))}
       </Routes>
     </Router>
   );
