@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { BASE_URL } from "../config";
-import { useAdminAuth } from "../contexts/AdminAuthContext";
+import { useAdminAuth, isAdmin } from "../contexts/AdminAuthContext";
 import "./StyleWeb/Reviews.css";
 
 export default function Reviews() {
-  const { adminToken } = useAdminAuth();
+  const { adminToken, adminInfo } = useAdminAuth();
+  const canDeleteReview = isAdmin(adminInfo);
   const [reviews, setReviews] = useState([]);
   const [summary, setSummary] = useState({});
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
@@ -43,15 +44,24 @@ export default function Reviews() {
   };
 
   const handleDelete = async (commentId) => {
-    if (!window.confirm("Bạn có chắc muốn xóa đánh giá này?")) return;
+    const reason = window.prompt(
+      "Chỉ xóa đánh giá khi vi phạm (spam, ngôn từ xúc phạm, thông tin giả mạo...).\nNhập lý do xóa (ít nhất 5 ký tự):"
+    );
+    if (reason === null) return;
+    const trimmed = reason.trim();
+    if (trimmed.length < 5) {
+      alert("Vui lòng nhập lý do vi phạm cụ thể (ít nhất 5 ký tự).");
+      return;
+    }
     try {
       await axios.delete(`${BASE_URL}/api/comments/admin/${commentId}`, {
         headers: { Authorization: `Bearer ${adminToken}` },
+        data: { reason: trimmed },
       });
       fetchReviews();
     } catch (err) {
       console.error("Lỗi xóa đánh giá:", err);
-      alert("Không thể xóa đánh giá");
+      alert(err.response?.data?.message || "Không thể xóa đánh giá");
     }
   };
 
@@ -134,7 +144,7 @@ export default function Reviews() {
                 <th>Đánh giá</th>
                 <th>Nội dung</th>
                 <th>Ngày</th>
-                <th>Thao tác</th>
+                {canDeleteReview && <th>Vi phạm</th>}
               </tr>
             </thead>
             <tbody>
@@ -161,19 +171,22 @@ export default function Reviews() {
                     </td>
                     <td className="content-cell">{review.content || <em>Không có nội dung</em>}</td>
                     <td>{formatDate(review.createdAt)}</td>
-                    <td>
-                      <button
-                        className="delete-btn"
-                        onClick={() => handleDelete(review._id)}
-                      >
-                        Xóa
-                      </button>
-                    </td>
+                    {canDeleteReview && (
+                      <td>
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDelete(review._id)}
+                          title="Chỉ xóa khi đánh giá vi phạm quy định"
+                        >
+                          Xóa vi phạm
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: "center" }}>
+                  <td colSpan={canDeleteReview ? "6" : "5"} style={{ textAlign: "center" }}>
                     Không có đánh giá nào
                   </td>
                 </tr>
