@@ -39,7 +39,9 @@ export default function StaffRevenue() {
       <header className="os__header">
         <div>
           <h2 className="os__title">Doanh thu theo nhân viên</h2>
-          <p className="os__subtitle">Lọc theo ngày tạo đơn, giờ Việt Nam (UTC+7).</p>
+          <p className="os__subtitle">
+            Doanh thu và số đơn đã giao tính theo ngày giao hoặc nhận tại quầy, giờ Việt Nam (UTC+7).
+          </p>
         </div>
         <button type="button" className="os__chip" onClick={triggerRefreshStatistics}>
           Làm mới
@@ -58,7 +60,7 @@ export default function StaffRevenue() {
               <strong className="os__kpi-value">{fmtVnd(total("revenue"))}</strong>
             </article>
             <article className="os__kpi os__kpi--violet">
-              <span className="os__kpi-label">Đơn đã xử lý</span>
+              <span className="os__kpi-label">Đơn xử lý theo ngày tạo</span>
               <strong className="os__kpi-value">{total("handled")}</strong>
             </article>
             <article className="os__kpi os__kpi--green">
@@ -74,7 +76,7 @@ export default function StaffRevenue() {
                   <tr>
                     <th>Mã NV</th>
                     <th>Nhân viên</th>
-                    <th className="os__num">Đã xử lý</th>
+                    <th className="os__num">Xử lý theo ngày tạo</th>
                     <th className="os__num">Đã giao</th>
                     <th className="os__num">Doanh thu</th>
                   </tr>
@@ -96,7 +98,9 @@ export default function StaffRevenue() {
               </table>
             </div>
             <p className="os__subtitle">
-              Doanh thu chỉ tính đơn đã giao. Đơn do quản trị viên xử lý từ đầu và đơn chưa có người xử lý được loại trừ.
+              Đơn tạo trước kỳ này nhưng giao trong kỳ vẫn được tính doanh thu.
+              Với đơn cũ chưa lưu ngày giao, báo cáo dùng ngày cập nhật cuối.
+              Chỉ tính đơn do nhân viên xử lý.
             </p>
           </section>
         </>

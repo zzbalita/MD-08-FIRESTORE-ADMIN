@@ -20,7 +20,7 @@ test("shows separate staff rows and updates totals when filtering by date", asyn
     { id: "2", code: "NV002", name: "An", handled: 1, delivered: 1, revenue: 80000 },
   ];
   axios.get.mockResolvedValueOnce({ data: { staff } })
-    .mockResolvedValueOnce({ data: { staff: [staff[1]] } });
+    .mockResolvedValueOnce({ data: { staff: [{ ...staff[1], handled: 0 }] } });
   try {
     // React DOM root.render needs act here because we use no Testing Library wrapper.
     // eslint-disable-next-line testing-library/no-unnecessary-act
@@ -40,6 +40,8 @@ test("shows separate staff rows and updates totals when filtering by date", asyn
     expect(from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(from).toBe(to);
     expect(container.querySelector(".os__kpis").textContent).toContain("80.000 đ");
+    expect(container.querySelector("tbody tr").cells[2].textContent).toBe("0");
+    expect(container.querySelector("tbody tr").cells[3].textContent).toBe("1");
     expect(container.querySelector("tbody").textContent).not.toContain("NV001");
   } finally {
     act(() => root.unmount());
