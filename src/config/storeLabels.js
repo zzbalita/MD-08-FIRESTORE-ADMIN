@@ -5,4 +5,3 @@ export const STORE_STAFF_TITLE = "TIỆM THỊT — NHÂN VIÊN";
 export const LABEL_ORIGIN = "Nguồn heo";
 export const LABEL_PACKAGE = "Khối lượng";
 export const LABEL_PRICE = "Giá bán / kg";
-export const LABEL_IMPORT_PRICE = "Giá nhập / kg";

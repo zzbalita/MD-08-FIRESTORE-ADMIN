@@ -62,7 +62,7 @@ export const hasPermission = (adminInfo, permission) => {
   
   // Staff permissions - deny specific permissions
   if (isStaff(adminInfo)) {
-    const deniedPermissions = ['manage_taxonomy', 'manage_staff', 'view_statistics'];
+    const deniedPermissions = ['manage_taxonomy', 'manage_staff', 'view_statistics', 'manage_finance'];
     return !deniedPermissions.includes(permission);
   }
   

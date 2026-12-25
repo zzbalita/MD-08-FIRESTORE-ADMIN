@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import {
-  FaChartPie, FaBoxOpen, FaTags, FaClipboardList, FaUsers, FaKey,
+  FaCalculator, FaChartPie, FaBoxOpen, FaTags, FaClipboardList, FaUsers, FaKey,
   FaShoppingBag, FaTextHeight, FaAlignLeft, FaChevronDown, FaChevronRight,
   FaComments, FaUserTie, FaStar, FaQrcode, FaTimes, FaSignOutAlt
 } from "react-icons/fa";
@@ -12,6 +12,7 @@ import { useAdminAuth, isAdmin, isStaff } from "../contexts/AdminAuthContext";
 
 export default function Sidebar({ onClose }) {
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [expensesOpen, setExpensesOpen] = useState(false);
   const { adminInfo } = useAdminAuth();
   const userIsAdmin = isAdmin(adminInfo);
   const userIsStaff = isStaff(adminInfo);
@@ -58,6 +59,26 @@ export default function Sidebar({ onClose }) {
                 <NavLink to="/statistics/inventory">Thống kê tồn kho</NavLink>
                 <NavLink to="/statistics/orders">Doanh thu & Đơn hàng</NavLink>
                 <NavLink to="/statistics/staff-revenue">Doanh thu theo nhân viên</NavLink>
+                <NavLink to="/finance/profit">Thống kê lợi nhuận</NavLink>
+              </div>
+            )}
+          </>
+        )}
+
+        {userIsAdmin && (
+          <>
+            <button type="button" className="menu-parent expense-menu" aria-expanded={expensesOpen}
+              onClick={() => setExpensesOpen(open => !open)}>
+              <FaCalculator className="icon" />
+              <span style={{ flex: 1 }}>Quản lý chi phí</span>
+              {expensesOpen ? <FaChevronDown className="arrow-icon" /> : <FaChevronRight className="arrow-icon" />}
+            </button>
+            {expensesOpen && (
+              <div className="submenu">
+                <NavLink to="/finance/batch">Nhập heo</NavLink>
+                <NavLink to="/finance/labor">Chi phí nhân công</NavLink>
+                <NavLink to="/finance/tax">Chi phí thuế</NavLink>
+                <NavLink to="/finance/operating">Chi phí khác</NavLink>
               </div>
             )}
           </>

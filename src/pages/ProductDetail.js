@@ -99,7 +99,6 @@ export default function ProductDetail() {
             <table className="product-table">
                 <thead>
                     <tr>
-                        <th>Giá nhập</th>
                         <th>Giá bán</th>
                         <th>{LABEL_ORIGIN}</th>
                         <th>Danh mục</th>
@@ -110,7 +109,6 @@ export default function ProductDetail() {
                 </thead>
                 <tbody>
                     <tr>
-                        <td>{product.import_price?.toLocaleString()}₫</td>
                         <td>{product.price?.toLocaleString()}₫</td>
                         <td>{product.origin || product.brand}</td>
                         <td>{product.category}</td>

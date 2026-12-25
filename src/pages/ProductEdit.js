@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import "./StyleWeb/ProductAdd.css";
 import { BASE_URL } from "../config";
-import { LABEL_ORIGIN, LABEL_PACKAGE, LABEL_PRICE, LABEL_IMPORT_PRICE } from "../config/storeLabels";
+import { LABEL_ORIGIN, LABEL_PACKAGE, LABEL_PRICE } from "../config/storeLabels";
 
 
 export default function ProductEdit() {
@@ -12,7 +12,6 @@ export default function ProductEdit() {
 
     const [name, setName] = useState("");
     const [price, setPrice] = useState("");
-    const [importPrice, setImportPrice] = useState("");
     const [category, setCategory] = useState("");
     const [origin, setOrigin] = useState("");
     const [status, setStatus] = useState("Đang bán");
@@ -65,7 +64,6 @@ export default function ProductEdit() {
             setProduct(data);
             setName(data.name);
             setPrice(data.price);
-            setImportPrice(data.import_price || "");
             setCategory(data.category);
             setOrigin(data.origin || data.brand || "");
             setStatus(data.status);
@@ -155,8 +153,6 @@ export default function ProductEdit() {
         const errors = [];
         if (!name.trim()) errors.push("Tên không được để trống.");
         if (!price || isNaN(price) || Number(price) <= 0) errors.push("Giá không hợp lệ.");
-        if (!importPrice || isNaN(importPrice) || Number(importPrice) <= 0)
-            errors.push("Giá nhập không hợp lệ.");
         if (!category) errors.push("Chọn danh mục.");
         if (variations.length === 0) errors.push("Thêm ít nhất một biến thể.");
         const emptyDescriptions = descriptions.filter((desc) => !desc.value.trim());
@@ -172,7 +168,6 @@ export default function ProductEdit() {
             const formData = new FormData();
             formData.append("name", name);
             formData.append("price", price);
-            formData.append("import_price", importPrice);
             formData.append("category", category);
             formData.append("origin", origin);
             formData.append("status", status);
@@ -464,16 +459,7 @@ export default function ProductEdit() {
 
                 {/* Giá, danh mục, thương hiệu, trạng thái */}
                 <div className="form-group">
-                    <h3><strong>Giá nhập</strong></h3>
-                    <input
-                        type="number"
-                        value={importPrice}
-                        onChange={(e) => setImportPrice(e.target.value)}
-                    />
-                </div>
-
-                <div className="form-group">
-                    <h3><strong>Giá bán</strong></h3>
+                    <h3><strong>{LABEL_PRICE}</strong></h3>
                     <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
                 </div>
 

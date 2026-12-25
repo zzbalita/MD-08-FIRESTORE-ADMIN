@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 import {
   ComposedChart, Bar, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
@@ -77,9 +78,7 @@ export default function OrderStatistics() {
 
   const kpis = [
     { id: "revenue", label: "Doanh thu", value: fmtVnd(summary.totalRevenue), tone: "blue" },
-    { id: "profit", label: "Lợi nhuận", value: fmtVnd(summary.totalProfit), tone: "green" },
-    { id: "orders", label: "Tổng đơn", value: summary.totalOrders || 0, tone: "violet" },
-    { id: "cost", label: "Giá vốn", value: fmtVnd(summary.totalCost), tone: "amber" },
+    { id: "orders", label: "Đơn tạo trong kỳ", value: summary.totalOrders || 0, tone: "violet" },
   ];
 
   const statusTiles = [
@@ -93,8 +92,9 @@ export default function OrderStatistics() {
       <header className="os__header">
         <div>
           <h2 className="os__title">Doanh thu & Đơn hàng</h2>
-          <p className="os__subtitle">Thống kê theo giờ Việt Nam (UTC+7) · {rangeLabel}</p>
+          <p className="os__subtitle">Doanh thu và đơn đã giao theo ngày giao, các đơn khác theo ngày tạo (UTC+7) · {rangeLabel}</p>
         </div>
+        <Link to="/finance/profit">Xem thống kê lợi nhuận</Link>
       </header>
 
       {/* Bộ lọc ngày */}
@@ -150,10 +150,6 @@ export default function OrderStatistics() {
               <span>Doanh thu</span>
               <strong>{fmtVnd(summary.todayRevenue)}</strong>
             </div>
-            <div>
-              <span>Lợi nhuận</span>
-              <strong>{fmtVnd(summary.todayProfit)}</strong>
-            </div>
           </div>
         </div>
       </section>
@@ -162,7 +158,7 @@ export default function OrderStatistics() {
       <section className="os__panel os__chart">
         <div className="os__panel-head">
           <h3 className="os__panel-title">Xu hướng {period === "month" ? "theo tháng" : "theo ngày"}</h3>
-          <div className="os__legend-hint">Cột: doanh thu · Đường: lợi nhuận, đơn đã giao</div>
+          <div className="os__legend-hint">Cột: doanh thu · Đường: đơn đã giao</div>
         </div>
 
         {loading ? (
@@ -206,7 +202,6 @@ export default function OrderStatistics() {
               />
               <Legend verticalAlign="top" height={36} iconType="circle" />
               <Bar yAxisId="money" dataKey="revenue" name="Doanh thu" fill="#60a5fa" radius={[6, 6, 0, 0]} maxBarSize={36} />
-              <Line yAxisId="money" type="monotone" dataKey="profit" name="Lợi nhuận" stroke="#10b981" strokeWidth={2.5} dot={false} />
               <Line yAxisId="count" type="monotone" dataKey="orders" name="Đơn đã giao" stroke="#8b5cf6" strokeWidth={2} strokeDasharray="5 4" dot={false} />
             </ComposedChart>
           </ResponsiveContainer>

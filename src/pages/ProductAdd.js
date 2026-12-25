@@ -3,13 +3,12 @@ import axios from "axios";
 import "./StyleWeb/ProductAdd.css";
 import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../config";
-import { LABEL_ORIGIN, LABEL_PACKAGE, LABEL_PRICE, LABEL_IMPORT_PRICE } from "../config/storeLabels";
+import { LABEL_ORIGIN, LABEL_PACKAGE, LABEL_PRICE } from "../config/storeLabels";
 
 
 export default function ProductAdd() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
-  const [importPrice, setImportPrice] = useState("");
   const [category, setCategory] = useState("");
   const [origin, setOrigin] = useState("");
   const [status, setStatus] = useState("Đang bán");
@@ -112,8 +111,6 @@ export default function ProductAdd() {
     if (!images.length) errors.push("Vui lòng chọn ít nhất một ảnh sản phẩm.");
     if (variations.length === 0) errors.push("Vui lòng thêm ít nhất một biến thể sản phẩm.");
     if (!image) errors.push("Vui lòng chọn ảnh đại diện.");
-    if (!importPrice || isNaN(importPrice) || Number(importPrice) <= 0)
-      errors.push("Giá nhập phải là số dương.");
 
 
     const emptyDescriptions = descriptions.filter((desc) => !desc.value.trim());
@@ -134,7 +131,6 @@ export default function ProductAdd() {
       formData.append("image", image); // ảnh đại diện
       formData.append("description", JSON.stringify(descriptions));
       formData.append("price", price);
-      formData.append("import_price", importPrice);
       formData.append("category", category);
       formData.append("origin", origin);
       formData.append("status", status);
@@ -339,16 +335,6 @@ export default function ProductAdd() {
         ))}
 
         <div className="form-row">
-          <div className="form-group">
-            <h3><strong>{LABEL_IMPORT_PRICE}</strong></h3>
-            <input
-              type="number"
-              value={importPrice}
-              onChange={(e) => setImportPrice(e.target.value)}
-              required
-            />
-          </div>
-
           <div className="form-group">
             <h3><strong>{LABEL_PRICE}</strong></h3>
             <input

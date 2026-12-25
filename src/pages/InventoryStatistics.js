@@ -66,10 +66,6 @@ export default function InventoryStatistics() {
           <h4>Giá trị tồn (theo giá bán)</h4>
           <p>{(data?.overview?.totalValueSell || 0).toLocaleString()} ₫</p>
         </div>
-        <div className="card total-3">
-          <h4>Giá trị tồn (theo giá nhập)</h4>
-          <p>{(data?.overview?.totalValueImport || 0).toLocaleString()} ₫</p>
-        </div>
       </div>
 
       {/* Tồn kho theo danh mục */}
@@ -81,7 +77,6 @@ export default function InventoryStatistics() {
               <th>Danh mục</th>
               <th>Số lượng tồn</th>
               <th>Giá trị bán</th>
-              <th>Giá trị nhập</th>
             </tr>
           </thead>
           <tbody>
@@ -90,7 +85,6 @@ export default function InventoryStatistics() {
                 <td>{c?.category || "Không rõ"}</td>
                 <td>{(c?.totalStock || 0).toLocaleString()}</td>
                 <td>{(c?.totalValueSell || 0).toLocaleString()} ₫</td>
-                <td>{(c?.totalValueImport || 0).toLocaleString()} ₫</td>
               </tr>
             ))}
           </tbody>
