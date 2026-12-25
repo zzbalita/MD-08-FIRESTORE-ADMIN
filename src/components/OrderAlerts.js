@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./OrderAlerts.css";
+import NotificationBell from "./NotificationBell";
 import axios from "axios";
 import { BASE_URL } from "../config";
 import { useAdminAuth } from "../contexts/AdminAuthContext";
 
 export default function OrderAlerts() {
   const { adminToken } = useAdminAuth();
-  return adminToken ? <Inbox key={adminToken} token={adminToken} /> : null;
+  return adminToken ? <>
+    <NotificationBell key={adminToken} token={adminToken} />
+    <Inbox key={"alerts-" + adminToken} token={adminToken} />
+  </> : null;
 }
 
 function Inbox({ token }) {
