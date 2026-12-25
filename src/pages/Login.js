@@ -9,7 +9,7 @@ export default function Login() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
-  const { login } = useAdminAuth();
+  const { login, sessionExpired } = useAdminAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -39,6 +39,11 @@ export default function Login() {
     <div className="login-container">
       <form className="login-form" onSubmit={handleLogin}>
         <h2>Đăng nhập</h2>
+        {sessionExpired && (
+          <p role="alert" className="login-session-notice">
+            Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.
+          </p>
+        )}
 
         <div className="input-group">
           <label>Số điện thoại</label>

@@ -4,7 +4,7 @@ import axios from "axios";
 import { BASE_URL } from "../config";
 import { useAdminAuth } from "../contexts/AdminAuthContext";
 import StatisticsFilters, { useStatisticsRange } from "../components/StatisticsFilters";
-import { tabs, dayLabel, kg, money, sum } from "./finance/fields";
+import { tabs, dayLabel, kg, money, sum, yieldRate } from "./finance/fields";
 import EntryForm from "./finance/EntryForm";
 import Profit, { Metrics } from "./finance/Profit";
 import "./StyleWeb/OrderStatistics.css";
@@ -39,7 +39,7 @@ function History({ tab, report, onEdit, onDelete, saving }) {
       <div className="os__table-wrap"><table className="os__table">
         <thead><tr>
           <th>Ngày</th><th>{batch ? "Ghi chú" : "Nội dung"}</th>
-          {batch && ["Số con", "Heo hơi", "Giá/kg", "Giết mổ", "Vận chuyển"].map(c =>
+          {batch && ["Số con", "Heo hơi", "Thực thu", "Thu hồi", "Giá/kg", "Giết mổ", "Vận chuyển"].map(c =>
             <th key={c} className="os__num">{c}</th>)}
           <th className="os__num">{batch ? "Tổng chi phí" : "Số tiền"}</th><th>Thao tác</th>
         </tr></thead>
@@ -48,12 +48,14 @@ function History({ tab, report, onEdit, onDelete, saving }) {
             <td>{dayLabel(row.day)}</td><td className="finance-note">{row.note || "—"}</td>
             {batch && <>
               <td className="os__num">{row.pigCount}</td><td className="os__num">{kg(row.liveGrams)}</td>
+              <td className="os__num">{row.usableGrams ? kg(row.usableGrams) : "—"}</td>
+              <td className="os__num">{yieldRate(row.usableGrams, row.liveGrams)}</td>
               <td className="os__num">{money(row.pricePerKg)}</td><td className="os__num">{money(row.slaughter)}</td>
               <td className="os__num">{money(row.transport)}</td>
             </>}
             <td className="os__num">{money(row.amount)}</td><td>{actions(row)}</td>
           </tr>)}
-          {!rows.length && <tr><td colSpan={batch ? 9 : 4}>Chưa có dữ liệu trong kỳ này.</td></tr>}
+          {!rows.length && <tr><td colSpan={batch ? 11 : 4}>Chưa có dữ liệu trong kỳ này.</td></tr>}
         </tbody>
       </table></div>
     </section>

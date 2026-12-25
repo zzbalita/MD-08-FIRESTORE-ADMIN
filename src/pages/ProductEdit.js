@@ -1,3 +1,4 @@
+import ProductPricing from "./ProductPricing";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
@@ -461,6 +462,7 @@ export default function ProductEdit() {
                 <div className="form-group">
                     <h3><strong>{LABEL_PRICE}</strong></h3>
                     <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
+                    <ProductPricing price={price} variations={variations} />
                 </div>
 
                 <div className="form-group">

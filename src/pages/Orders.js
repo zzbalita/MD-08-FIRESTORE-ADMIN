@@ -28,9 +28,10 @@ export default function OrderList() {
   const [sortOrder, setSortOrder] = useState('desc');
 
   useEffect(() => {
-    console.log("🔐 Token:", adminToken);
     if (adminToken) {
       fetchOrders();
+      window.addEventListener("order-alert-update", fetchOrders);
+      return () => window.removeEventListener("order-alert-update", fetchOrders);
     }
   }, [statusFilter, sortOrder, adminToken]);
 

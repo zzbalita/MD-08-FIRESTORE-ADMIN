@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import OrderAlerts from "./components/OrderAlerts";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -62,6 +63,7 @@ const dashboardRoutes = [
 function App() {
   return (
     <Router>
+      <OrderAlerts />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Navigate to="/login" />} />

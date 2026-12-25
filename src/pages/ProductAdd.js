@@ -1,3 +1,4 @@
+import ProductPricing from "./ProductPricing";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./StyleWeb/ProductAdd.css";
@@ -343,6 +344,7 @@ export default function ProductAdd() {
               onChange={(e) => setPrice(e.target.value)}
               required
             />
+            <ProductPricing price={price} variations={variations} />
           </div>
         </div>
 
