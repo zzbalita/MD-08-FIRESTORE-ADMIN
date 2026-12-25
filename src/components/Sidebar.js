@@ -57,6 +57,7 @@ export default function Sidebar({ onClose }) {
                 <NavLink to="/statistics/products">Thống kê sản phẩm</NavLink>
                 <NavLink to="/statistics/inventory">Thống kê tồn kho</NavLink>
                 <NavLink to="/statistics/orders">Doanh thu & Đơn hàng</NavLink>
+                <NavLink to="/statistics/staff-revenue">Doanh thu theo nhân viên</NavLink>
               </div>
             )}
           </>

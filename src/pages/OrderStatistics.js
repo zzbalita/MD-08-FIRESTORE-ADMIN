@@ -9,25 +9,8 @@ import { useAdminAuth } from "../contexts/AdminAuthContext";
 import { StatisticsContext } from "../layouts/AdminLayout";
 import "./StyleWeb/OrderStatistics.css";
 
-const VN_TZ = "Asia/Ho_Chi_Minh";
+import StatisticsFilters, { fmtVnd, useStatisticsRange } from "../components/StatisticsFilters";
 
-// Date helpers (all in Vietnam time, YYYY-MM-DD strings)
-const vnToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: VN_TZ }).format(new Date());
-const addDays = (ymd, n) => {
-  const d = new Date(`${ymd}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
-
-const PRESETS = [
-  { id: "today", label: "Hôm nay", range: () => { const t = vnToday(); return [t, t]; } },
-  { id: "7d", label: "7 ngày", range: () => { const t = vnToday(); return [addDays(t, -6), t]; } },
-  { id: "30d", label: "30 ngày", range: () => { const t = vnToday(); return [addDays(t, -29), t]; } },
-  { id: "month", label: "Tháng này", range: () => { const t = vnToday(); return [`${t.slice(0, 8)}01`, t]; } },
-  { id: "all", label: "Tất cả", range: () => ["", ""] },
-];
-
-const fmtVnd = (n) => `${Number(n || 0).toLocaleString("vi-VN")} đ`;
 const fmtCompact = (n) => {
   const v = Number(n || 0);
   if (Math.abs(v) >= 1e9) return `${(v / 1e9).toFixed(1)} tỷ`;
@@ -53,26 +36,14 @@ export default function OrderStatistics() {
   const { adminToken } = useAdminAuth();
   const { refreshKey } = useContext(StatisticsContext);
 
-  const [preset, setPreset] = useState("7d");
+  const filters = useStatisticsRange("7d");
   const [period, setPeriod] = useState("day"); // day | month
-  const [range, setRange] = useState(() => PRESETS.find((p) => p.id === "7d").range());
+  const { from, to } = filters;
   const [summary, setSummary] = useState({});
   const [chartData, setChartData] = useState([]);
   const [topCustomers, setTopCustomers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const [from, to] = range;
-
-  const applyPreset = (p) => {
-    setPreset(p.id);
-    setRange(p.range());
-  };
-
-  const onDateChange = (which, value) => {
-    setPreset("custom");
-    setRange(which === "from" ? [value, to] : [from, value]);
-  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -127,57 +98,24 @@ export default function OrderStatistics() {
       </header>
 
       {/* Bộ lọc ngày */}
-      <section className="os__panel os__filters">
-        <div className="os__chips" role="group" aria-label="Khoảng thời gian nhanh">
-          {PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`os__chip ${preset === p.id ? "is-active" : ""}`}
-              onClick={() => applyPreset(p)}
-            >
-              {p.label}
-            </button>
-          ))}
+      <StatisticsFilters filters={filters}>
+        <div className="os__segment" role="group" aria-label="Nhóm theo">
+          <button
+            type="button"
+            className={period === "day" ? "is-active" : ""}
+            onClick={() => setPeriod("day")}
+          >
+            Theo ngày
+          </button>
+          <button
+            type="button"
+            className={period === "month" ? "is-active" : ""}
+            onClick={() => setPeriod("month")}
+          >
+            Theo tháng
+          </button>
         </div>
-
-        <div className="os__dates">
-          <label className="os__field">
-            <span>Từ ngày</span>
-            <input
-              type="date"
-              value={from}
-              max={to || undefined}
-              onChange={(e) => onDateChange("from", e.target.value)}
-            />
-          </label>
-          <label className="os__field">
-            <span>Đến ngày</span>
-            <input
-              type="date"
-              value={to}
-              min={from || undefined}
-              onChange={(e) => onDateChange("to", e.target.value)}
-            />
-          </label>
-          <div className="os__segment" role="group" aria-label="Nhóm theo">
-            <button
-              type="button"
-              className={period === "day" ? "is-active" : ""}
-              onClick={() => setPeriod("day")}
-            >
-              Theo ngày
-            </button>
-            <button
-              type="button"
-              className={period === "month" ? "is-active" : ""}
-              onClick={() => setPeriod("month")}
-            >
-              Theo tháng
-            </button>
-          </div>
-        </div>
-      </section>
+      </StatisticsFilters>
 
       {error && <div className="os__error">{error}</div>}
 

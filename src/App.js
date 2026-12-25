@@ -19,6 +19,7 @@ import OrderList from "./pages/Orders";
 import OrderDetail from "./pages/OrderDetail";
 import ProductStatistics from "./pages/ProductStatistics";
 import OrderStatistics from "./pages/OrderStatistics";
+import StaffRevenue from "./pages/StaffRevenue";
 import InventoryStatistics from "./pages/InventoryStatistics";
 import AdminChatDashboard from "./pages/AdminChatDashboard";
 import ChangePassword from "./pages/ChangePassword";
@@ -44,6 +45,7 @@ const dashboardRoutes = [
   { path: "/admin/orders/:id", element: <OrderDetail /> },
   { path: "/statistics/products", element: <ProductStatistics />, permission: "view_statistics" },
   { path: "/statistics/orders", element: <OrderStatistics />, permission: "view_statistics" },
+  { path: "/statistics/staff-revenue", element: <StaffRevenue />, permission: "view_statistics" },
   { path: "/statistics/inventory", element: <InventoryStatistics />, permission: "view_statistics" },
   { path: "/chat", element: <AdminChatDashboard /> },
   { path: "/change-password", element: <ChangePassword /> },

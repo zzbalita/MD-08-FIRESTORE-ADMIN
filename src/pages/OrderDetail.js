@@ -85,7 +85,8 @@ export default function OrderDetail() {
             navigate('/orders');
         } catch (err) {
             console.error("Lỗi cập nhật:", err);
-            alert("Cập nhật thất bại.");
+            alert(err.response?.data?.message || "Cập nhật thất bại.");
+            if ([403, 409].includes(err.response?.status)) navigate('/orders');
         } finally {
             setUpdating(false);
         }
