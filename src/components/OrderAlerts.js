@@ -1,14 +1,18 @@
+import { useLiveUpdates } from "./useLiveUpdates";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./OrderAlerts.css";
+import PasswordRequests from "./PasswordRequests";
 import NotificationBell from "./NotificationBell";
 import axios from "axios";
 import { BASE_URL } from "../config";
-import { useAdminAuth } from "../contexts/AdminAuthContext";
+import { isAdmin, useAdminAuth } from "../contexts/AdminAuthContext";
 
 export default function OrderAlerts() {
-  const { adminToken } = useAdminAuth();
+  const { adminToken, adminInfo } = useAdminAuth();
+  useLiveUpdates(BASE_URL, adminToken);
   return adminToken ? <>
+    {isAdmin(adminInfo) && <PasswordRequests key={"requests-" + adminToken} token={adminToken} />}
     <NotificationBell key={adminToken} token={adminToken} />
     <Inbox key={"alerts-" + adminToken} token={adminToken} />
   </> : null;
@@ -19,34 +23,29 @@ function Inbox({ token }) {
   useEffect(() => {
     let stopped = false;
     let busy = false;
-    let previous = "";
+    let pending = false;
     async function refresh() {
-      if (document.hidden || stopped || busy) return;
+      if (document.hidden) return;
+      if (busy) { pending = true; return; }
       busy = true;
       try {
         const { data } = await axios.get(BASE_URL + "/api/orders/alerts", {
           headers: { Authorization: "Bearer " + token }, timeout: 10000,
         });
         if (stopped || data.kind !== "incoming") return;
-        const signature = data.ids.join(",");
-        if (signature !== previous) {
-          window.dispatchEvent(new Event("order-alert-update"));
-          previous = signature;
-        }
         setFeed(data);
       } catch {
         if (!stopped) setFeed(null);
       } finally {
         busy = false;
+        if (pending && !stopped) { pending = false; void refresh(); }
       }
     }
     refresh();
-    const timer = window.setInterval(refresh, 15000);
-    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("order-alert-update", refresh);
     return () => {
       stopped = true;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("order-alert-update", refresh);
     };
   }, [token]);
 

@@ -95,3 +95,13 @@ h2, h4 {
 .cancel-button:hover {
     background-color: #d9363e;
 }
+
+.delivery-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.delivery-links a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border: 1px solid #b8ccbe;
+  border-radius: 8px; color: #20573e; font-weight: 600; text-decoration: none;
+}
+.delivery-links .delivery-directions { color: white; background: #20573e; border-color: #20573e; }
+.delivery-links a:hover { text-decoration: underline; }
+.delivery-links .delivery-instructions { flex-basis: 100%; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }

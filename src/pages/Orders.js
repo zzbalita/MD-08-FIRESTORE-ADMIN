@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { BASE_URL } from '../config';
-import { useAdminAuth } from '../contexts/AdminAuthContext';
+import ShippingSettings from './ShippingSettings';
+import { isAdmin, useAdminAuth } from '../contexts/AdminAuthContext';
 import './StyleWeb/OrderList.css';
 import { Link } from 'react-router-dom';
 
@@ -21,7 +22,7 @@ const statusMap = {
 
 
 export default function OrderList() {
-  const { adminToken } = useAdminAuth();
+  const { adminToken, adminInfo } = useAdminAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
@@ -56,6 +57,7 @@ export default function OrderList() {
   return (
     <div className="order-page">
       <h1>Đơn hàng</h1>
+      {isAdmin(adminInfo) && <ShippingSettings />}
 
       {!adminToken ? (
         <div className="text-red-500 mt-4">Bạn chưa đăng nhập.</div>

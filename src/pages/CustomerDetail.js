@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { BASE_URL } from "../config";
-import { Avatar, Spin, Button, message, Tag } from "antd";
+import { Avatar, Spin, Button, message, Tag, Modal } from "antd";
+import { useAdminAuth, isAdmin } from "../contexts/AdminAuthContext";
 import moment from "moment";
 import "./StyleWeb/CustomerDetail.css";
 
 export default function CustomerDetail() {
     const { id } = useParams();
+    const { adminInfo } = useAdminAuth();
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -28,6 +30,28 @@ export default function CustomerDetail() {
         fetchUser();
     }, [id]);
 
+    function issueCode() {
+        Modal.confirm({
+            title: "Xác minh chủ tài khoản",
+            content: "Chỉ cấp mã sau khi đã kiểm tra khách hàng sở hữu số " + user.phone_number + ". Không cung cấp mã cho người chỉ đọc số điện thoại.",
+            okText: "Đã xác minh, cấp mã",
+            cancelText: "Hủy",
+            async onOk() {
+                try {
+                    const { data } = await axios.post(BASE_URL + "/api/admin/users/" + id + "/setup-code", { verified: true });
+                    Modal.info({
+                        title: "Mã đặt mật khẩu lần đầu",
+                        content: <><strong style={{ fontSize: 24 }}>{data.code}</strong>
+                            <p>Mã dùng một lần, có hiệu lực 10 phút. Chỉ đưa cho khách vừa xác minh.</p></>,
+                        okText: "Đóng",
+                    });
+                } catch (err) {
+                    message.error(err.response?.data?.message || "Không cấp được mã.");
+                }
+            },
+        });
+    }
+
     if (loading) return <Spin />;
     if (!user) return <div>Không tìm thấy người dùng.</div>;
 
@@ -46,6 +70,9 @@ export default function CustomerDetail() {
         <div className="customer-detail-container">
             <h2>Chi tiết tài khoản khách hàng</h2>
             <div className="detail-header">
+                {isAdmin(adminInfo) && user.password_set === false && (
+                    <Button onClick={issueCode}>Cấp mã đặt mật khẩu</Button>
+                )}
                 <Button onClick={() => navigate(-1)} type="primary">Quay lại</Button>
             </div>
 

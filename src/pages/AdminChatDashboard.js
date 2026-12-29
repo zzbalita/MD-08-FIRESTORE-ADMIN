@@ -13,7 +13,7 @@ const AdminChatDashboard = () => {
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
   const [socket, setSocket] = useState(null);
-  const [onlineUsers, setOnlineUsers] = useState(new Set());
+  const onlineUsers = new Set(sessions.filter(s => s.is_online).map(s => s.user?.id).filter(Boolean));
   const [newMessageIndicator, setNewMessageIndicator] = useState(false);
   
   const messagesEndRef = useRef(null);
@@ -22,224 +22,67 @@ const AdminChatDashboard = () => {
   // Check if user is admin or staff
   const isAdminOrStaff = adminInfo?.role === 'admin' || adminInfo?.role === 'staff';
 
+  const selectedRef = useRef(null);
+  selectedRef.current = selectedSession;
+
   useEffect(() => {
-    if (adminInfo && adminToken && isAdminOrStaff) {
-      loadAdminChats();
-      setupSocketConnection();
+    if (!adminToken || !isAdminOrStaff) return;
+    const client = io(API_BASE_URL, {
+      auth: { token: adminToken }, transports: ['websocket'], autoConnect: false,
+    });
+    setSocket(client);
+    let timer;
+    let reloadMessages = false;
+    function refresh(messages) {
+      if (document.hidden) return;
+      reloadMessages ||= messages;
+      if (timer) return;
+      // A message can arrive on both the admin channel and the open room.
+      timer = setTimeout(() => {
+        timer = null;
+        if (document.hidden) return;
+        loadAdminChats();
+        const room = selectedRef.current?.room_id;
+        if (room && reloadMessages) refreshCurrentChatMessages(room);
+        reloadMessages = false;
+      }, 120);
     }
-
-    return () => {
-      if (socket) {
-        // Leave admin chat room before disconnecting
-        if (selectedSession) {
-          socket.emit('leaveChatSupportRoom', { 
-            roomId: selectedSession.room_id,
-            userId: adminInfo?.id || adminInfo?.username
-          });
-        }
-        socket.disconnect();
-      }
-    };
-  }, [adminInfo, adminToken, isAdminOrStaff]);
-
-  // Set up periodic refresh for real-time updates
-  useEffect(() => {
-    if (!adminInfo || !adminToken || !isAdminOrStaff) return;
-
-    // Refresh sessions list every 30 seconds to catch any missed updates
-    const sessionsInterval = setInterval(() => {
-      loadAdminChats();
-    }, 30000);
-
-    // Refresh current chat messages every 15 seconds if a session is selected
-    const messagesInterval = setInterval(() => {
-      if (selectedSession) {
-        refreshCurrentChatMessages(selectedSession.room_id);
-      }
-    }, 15000);
-
-    // Refresh user online status every 5 seconds
-    const statusInterval = setInterval(() => {
-      refreshUserOnlineStatus();
-    }, 5000);
-
-    return () => {
-      clearInterval(sessionsInterval);
-      clearInterval(messagesInterval);
-      clearInterval(statusInterval);
-    };
-  }, [adminInfo, adminToken, isAdminOrStaff, selectedSession]);
-
-  // Debug effect to log sessions state changes
-  useEffect(() => {
-    console.log('📊 Sessions state changed:', sessions);
-  }, [sessions]);
-
-  // Function to refresh user online status using chat-support API
-  const refreshUserOnlineStatus = async (currentSessions = null) => {
-    try {
-      const sessionsToCheck = currentSessions || sessions;
-      if (!sessionsToCheck || sessionsToCheck.length === 0) return;
-      
-      // Get online status for each user in sessions
-      const updatedSessions = await Promise.all(
-        sessionsToCheck.map(async (session) => {
-          if (!session.user?.id) return { ...session, is_online: false };
-          
-          try {
-            const response = await axios.get(
-              `${API_BASE_URL}/api/chat-support/status/${session.user.id}`,
-              {
-                headers: {
-                  'Authorization': `Bearer ${adminToken}`
-                }
-              }
-            );
-            
-            if (response.data.success) {
-              return {
-                ...session,
-                is_online: response.data.data.is_online || false
-              };
-            }
-          } catch (err) {
-            // Silently handle status check errors
-            console.log(`Could not get status for user ${session.user?.id}`);
-          }
-          return { ...session, is_online: false };
-        })
-      );
-      
-      // Only update if we have sessions
-      if (updatedSessions.length > 0) {
-        setSessions(updatedSessions);
-        
-        // Update online users set
-        const onlineUserIds = updatedSessions
-          .filter(s => s.is_online)
-          .map(s => s.user?.id)
-          .filter(Boolean);
-        setOnlineUsers(new Set(onlineUserIds));
-        
-        console.log('🔍 Online users:', onlineUserIds);
-      }
-    } catch (error) {
-      console.error('Error refreshing user online status:', error);
+    client.on('connect', () => {
+      client.emit('adminConnect');
+      const roomId = selectedRef.current?.room_id;
+      if (roomId) client.emit('joinChatSupportRoom', { roomId });
+      refresh(true);
+    });
+    for (const event of ['newChatSession', 'roomsChanged', 'roomClosed', 'userJoinedRoom', 'userLeftRoom']) {
+      client.on(event, () => refresh(false));
     }
-  };
-
-  const setupSocketConnection = () => {
-    const newSocket = io(API_BASE_URL, {
-      transports: ['websocket'],
-      auth: {
-        token: adminToken
-      }
-    });
-
-    newSocket.on('connect', () => {
-      console.log('🔌 Admin connected to socket:', newSocket.id);
-      newSocket.emit('adminConnect', { adminId: adminInfo?.id || adminInfo?.username });
-    });
-
-    // Listen for new chat sessions (new chat support system)
-    newSocket.on('newChatSession', (data) => {
-      console.log('🆕 New chat session:', data);
-      loadAdminChats();
-    });
-
-    // Listen for new user messages (new chat support system)
-    newSocket.on('newUserMessage', (data) => {
-      console.log('📱 New user message received:', data);
-      
-      // Refresh sessions list
-      loadAdminChats();
-      
-      // If this room is currently selected, refresh messages
-      if (selectedSession && selectedSession.room_id === data.room_id) {
-        // Add message to local state immediately
-        if (data.message) {
-          addMessageToChat({
-            id: data.message._id || data.message.id || `user_${Date.now()}`,
-            message: data.message.message || data.message.text,
-            sender_type: data.message.sender_type || 'user',
-            is_from_user: true,
-            timestamp: data.message.timestamp || data.message.created_at || new Date()
-          });
-        }
-        
-        setNewMessageIndicator(true);
-        refreshCurrentChatMessages(data.room_id);
-      }
-    });
-
-    // Listen for new messages in joined rooms (new chat support system)
-    newSocket.on('newMessage', (data) => {
-      console.log('📨 New message received:', data);
-      
-      // Refresh sessions list
-      loadAdminChats();
-      
-      // If this room is currently selected, add message
-      if (selectedSession && selectedSession.room_id === data.room_id) {
-        if (data.message) {
-          const isFromUser = data.message.sender_type === 'user';
-          addMessageToChat({
-            id: data.message._id || data.message.id || `msg_${Date.now()}`,
-            message: data.message.message || data.message.text,
-            sender_type: data.message.sender_type,
-            is_from_user: isFromUser,
-            timestamp: data.message.timestamp || data.message.created_at || new Date()
-          });
-          
-          if (isFromUser) {
-            setNewMessageIndicator(true);
-          }
-        }
-        
-        refreshCurrentChatMessages(data.room_id);
-      }
-    });
-
-    // Listen for new admin messages
-    newSocket.on('newAdminMessage', (data) => {
-      console.log('👨‍💼 New admin message received:', data);
-      
-      loadAdminChats();
-      
-      if (selectedSession && selectedSession.room_id === data.room_id) {
-        if (data.message) {
-          addMessageToChat({
-            id: data.message._id || data.message.id || `admin_${Date.now()}`,
-            message: data.message.message || data.message.text,
-            sender_type: 'admin',
-            is_from_user: false,
-            timestamp: data.message.timestamp || data.message.created_at || new Date()
-          });
-        }
-        
-        refreshCurrentChatMessages(data.room_id);
-      }
-    });
-
-    // User joined room notification
-    newSocket.on('userJoinedRoom', (data) => {
-      console.log('👤 User joined room:', data);
-      loadAdminChats();
-    });
-
-    // User left room notification
-    newSocket.on('userLeftRoom', (data) => {
-      console.log('👤 User left room:', data);
-      loadAdminChats();
-    });
-
-    newSocket.on('userTyping', (data) => {
-      console.log('⌨️ User typing:', data);
-      // You can add typing indicator here
-    });
-
-    setSocket(newSocket);
-  };
+    for (const event of ['newUserMessage', 'newMessage', 'newAdminMessage']) {
+      client.on(event, data => {
+        const current = Boolean(selectedRef.current && data?.room_id === selectedRef.current.room_id);
+        if (current) setNewMessageIndicator(true);
+        refresh(current);
+      });
+    }
+    function presence(userId, online) {
+      setSessions(previous => previous.map(session => session.user?.id === userId
+        ? { ...session, is_online: online } : session));
+    }
+    client.on('userOnline', ({ userId }) => presence(userId, true));
+    client.on('userOffline', ({ userId }) => presence(userId, false));
+    client.on('userDisconnected', () => refresh(false));
+    function sync() {
+      if (!document.hidden) refresh(true);
+    }
+    document.addEventListener('visibilitychange', sync);
+    client.connect();
+    sync();
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', sync);
+      client.off();
+      client.disconnect();
+    };
+  }, [API_BASE_URL, adminToken, isAdminOrStaff]);
 
   // Load admin chat rooms using new chat support API
   const loadAdminChats = async () => {
@@ -273,21 +116,13 @@ const AdminChatDashboard = () => {
           last_activity: room.last_activity,
           total_messages: room.stats?.total_messages || 0,
           unread_count: room.stats?.unread_user_messages || 0,
-          is_online: false // Will be updated by refreshUserOnlineStatus
+          is_online: Boolean(room.is_online)
         }));
         
         setSessions(transformedSessions);
         
-        // Immediately refresh online status with the new sessions
-        await refreshUserOnlineStatus(transformedSessions);
-        
-        // If we have a selected session, update it with fresh data
-        if (selectedSession) {
-          const updatedSession = transformedSessions.find(s => s.room_id === selectedSession.room_id);
-          if (updatedSession) {
-            setSelectedSession(updatedSession);
-          }
-        }
+        setSelectedSession(previous => previous
+          ? transformedSessions.find(s => s.room_id === previous.room_id) || previous : null);
       }
     } catch (error) {
       console.error('Error loading admin chats:', error);
@@ -330,7 +165,7 @@ const AdminChatDashboard = () => {
 
       if (response.data.success) {
         // Only update messages if this room is still selected
-        if (selectedSession && selectedSession.room_id === roomId) {
+        if (selectedRef.current?.room_id === roomId) {
           const transformedMessages = (response.data.data.messages || []).map(msg => ({
             message_id: msg.id || msg._id,
             text: msg.message,
@@ -358,7 +193,7 @@ const AdminChatDashboard = () => {
             }
           });
           
-          if (legacyResponse.data.success && selectedSession?.room_id === roomId) {
+          if (legacyResponse.data.success && selectedRef.current?.room_id === roomId) {
             setMessages(legacyResponse.data.data.messages || []);
             scrollToBottom();
           }

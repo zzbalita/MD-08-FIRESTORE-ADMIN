@@ -97,6 +97,12 @@ export default function OrderDetail() {
 
     const availableStatusOptions = getAvailableStatusOptions(order.status);
 
+    const street = order.address?.street || "";
+    const pin = street.match(/ \(Google Maps: https:\/\/maps\.google\.com\/\?q=(-?\d{1,2}\.\d+,-?\d{1,3}\.\d+)\)$/);
+    const fullAddress = [pin ? street.slice(0, pin.index) : street, order.address?.ward,
+        order.address?.district, order.address?.province].filter(Boolean).join(", ");
+    const destination = encodeURIComponent(pin ? pin[1] : fullAddress);
+    const phone = String(order.address?.phone_number || "").replace(/[\s().-]/g, "");
     return (
         <div className="order-detail-page">
             <h2>Chi tiết đơn hàng</h2>
@@ -158,18 +164,22 @@ export default function OrderDetail() {
                             <tr>
                                 <td><strong>Địa chỉ</strong></td>
                                 <td>
-                                    {[
-                                      order.address.street,
-                                      order.address.ward,
-                                      order.address.district,
-                                      order.address.province,
-                                    ]
-                                      .filter(Boolean)
-                                      .join(", ")}
+                                    {fullAddress}
                                 </td>
                             </tr>
                         </tbody>
                     </table>
+                    <div className="delivery-links">
+                        {order.address.instructions && <p className="delivery-instructions"><strong>Ghi chú giao hàng</strong><br />{order.address.instructions}</p>}
+                        {destination && <>
+                            <a href={"https://www.google.com/maps/search/?api=1&query=" + destination}
+                                target="_blank" rel="noreferrer">Xem vị trí ↗</a>
+                            <a className="delivery-directions" href={"https://www.google.com/maps/dir/?api=1&destination=" + destination + "&dir_action=navigate"}
+                                target="_blank" rel="noreferrer">Chỉ đường ↗</a>
+                        </>}
+                        {/^\+?\d{7,15}$/.test(phone) && <a href={"tel:" + phone}>Gọi khách hàng</a>}
+                    </div>
+                    {destination && !pin && <p>Đơn chưa có ghim. Hãy kiểm tra địa chỉ Google Maps tìm được trước khi đi.</p>}
                 </>
             )}
 
